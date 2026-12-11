@@ -231,21 +231,21 @@ const MOCK_DOCTOR = {
   checks: [
     { id: 'database.connection', area: 'database', status: 'PASS', message: 'connected, probe 51 ms' },
     {
-      id: 'rbac.owner',
+      id: 'rbac.roles',
       area: 'rbac',
       status: 'WARN',
       message: 'nobody holds the owner role',
       fix: 'Run role add <account id> owner in the server console.',
     },
     {
-      id: 'migrations.pending',
+      id: 'migrations.openv-gov',
       area: 'migrations',
       status: 'PASS',
       message: 'openv-core: 9 applied, none pending',
     },
     { id: 'ledger.balance', area: 'ledger', status: 'PASS', message: '10 accounts balance to 0' },
     {
-      id: 'convars.network',
+      id: 'convars.security',
       area: 'convars',
       status: 'FAIL',
       message: 'a server-authoritative network convar is not set',

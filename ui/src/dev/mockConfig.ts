@@ -1,18 +1,20 @@
 // Preview only: a sample namespace for the Control Plane's Config section, kept in memory.
 
-const SCHEMA = {
-  type: 'object',
-  properties: {
-    enabled: { type: 'boolean' },
-    rate: { type: 'number', minimum: 0, maximum: 100 },
-    category: { type: 'string', enum: ['purchase', 'salary', 'transfer'] },
-    label: { type: 'string', maxLength: 40 },
-    exempt: { type: 'array', items: { type: 'string' } },
-    cap: { anyOf: [{ type: 'integer', minimum: 0 }, { type: 'null' }] },
-  },
-  required: ['enabled', 'rate', 'category', 'exempt', 'cap'],
-  additionalProperties: false,
-};
+import {
+  accessRulesSchema,
+  characterRulesSchema,
+  CHARACTER_RULE_DEFAULTS,
+  KERNEL_CONFIG_INFO,
+  queueRulesSchema,
+  QUEUE_RULE_DEFAULTS,
+  roleRecordSchema,
+  spawnPointRecordSchema,
+  taxRulePayloadSchema,
+  zoneDefinitionSchema,
+} from '@openv/contracts';
+import { z } from 'zod/mini';
+
+const json = (schema: z.ZodMiniType) => z.toJSONSchema(schema, { unrepresentable: 'any' });
 
 interface Version {
   version: number;
@@ -32,7 +34,7 @@ const store = new Map<string, Version[]>([
       {
         version: 1,
         status: 'superseded',
-        value: { enabled: true, rate: 8, category: 'purchase', exempt: [], cap: null },
+        value: { category: 'purchase.retail', rateBps: 800, treasury: 3, enabled: true },
         author: 'account:1',
         reason: 'First sales tax',
         createdAt: Date.now() - 48 * HOUR,
@@ -41,7 +43,7 @@ const store = new Map<string, Version[]>([
       {
         version: 2,
         status: 'published',
-        value: { enabled: true, rate: 10, category: 'purchase', label: 'Sales', exempt: ['food'], cap: null },
+        value: { category: 'purchase.retail', rateBps: 1000, maxTax: 50000, treasury: 3, enabled: true },
         author: 'account:1',
         reason: 'Raised after the council vote',
         createdAt: Date.now() - 2 * HOUR,
@@ -95,7 +97,6 @@ const DEFAULTS: Record<string, unknown> = {
     heading: 205,
     enabled: true,
   },
-  'characters.rules/default': { maxCharacters: 3, deleteEnabled: true },
   'rbac.roles/moderator': { label: 'Moderator', parent: null, enabled: true, grants: [] },
   'rbac.roles/admin': {
     label: 'Admin',
@@ -109,7 +110,16 @@ const DEFAULTS: Record<string, unknown> = {
     enabled: true,
     grants: [{ pattern: '*', effect: 'allow' }],
   },
-  'economy.taxRules/income': { enabled: false, rate: 5, category: 'salary', exempt: [], cap: 5000 },
+  'economy.taxRules/income': {
+    category: 'payroll.wage',
+    payeeType: 'character',
+    rateBps: 500,
+    treasury: 3,
+    enabled: true,
+  },
+  'characters.rules/default': CHARACTER_RULE_DEFAULTS,
+  'access.queue/default': QUEUE_RULE_DEFAULTS,
+  'access.rules/default': { whitelist: false },
 };
 
 const fail = (reason: string, message?: string) => ({ ok: false, reason, ...(message ? { message } : {}) });
@@ -150,95 +160,19 @@ function publish(key: string, value: unknown, reason: string) {
   return version;
 }
 
+const area = (namespace: string, schema: z.ZodMiniType) => ({
+  namespace,
+  info: KERNEL_CONFIG_INFO[namespace] ?? null,
+  jsonSchema: json(schema),
+});
 const NAMESPACES = [
-  {
-    namespace: 'rbac.roles',
-    info: {
-      group: 'Permissions',
-      label: 'Roles',
-      description: 'What each staff role may do, and which role it builds on.',
-    },
-    jsonSchema: {
-      type: 'object',
-      properties: {
-        label: { type: 'string', minLength: 1, maxLength: 64 },
-        parent: { anyOf: [{ type: 'string', pattern: '^[a-z][a-z0-9_]{0,31}$' }, { type: 'null' }] },
-        enabled: { type: 'boolean' },
-        grants: {
-          type: 'array',
-          maxItems: 200,
-          items: {
-            type: 'object',
-            properties: {
-              pattern: { type: 'string' },
-              effect: { type: 'string', enum: ['allow', 'deny'] },
-            },
-            required: ['pattern', 'effect'],
-          },
-        },
-      },
-      required: ['label', 'parent', 'enabled', 'grants'],
-    },
-  },
-  {
-    namespace: 'characters.spawnPoints',
-    info: {
-      group: 'Characters',
-      label: 'Spawn points',
-      description: 'Where a character can choose to wake up.',
-    },
-    jsonSchema: {
-      type: 'object',
-      properties: {
-        label: { type: 'string', minLength: 1, maxLength: 64 },
-        x: { type: 'number' },
-        y: { type: 'number' },
-        z: { type: 'number' },
-        heading: { type: 'number' },
-        enabled: { type: 'boolean' },
-      },
-      required: ['label', 'x', 'y', 'z', 'heading', 'enabled'],
-    },
-  },
-  {
-    namespace: 'spatial.zones',
-    info: { group: 'World', label: 'Zones', description: 'Areas of the map other systems react to.' },
-    jsonSchema: {
-      type: 'object',
-      properties: {
-        label: { type: 'string', maxLength: 64 },
-        shape: {},
-        bucket: { anyOf: [{ type: 'integer', minimum: 0 }, { type: 'null' }] },
-        enabled: { type: 'boolean' },
-      },
-      required: ['label', 'shape', 'bucket', 'enabled'],
-    },
-  },
-  {
-    namespace: 'economy.taxRules',
-    info: {
-      group: 'Economy',
-      label: 'Tax rules',
-      description: 'Taxes the ledger takes from payments, one rule per tax.',
-    },
-    jsonSchema: SCHEMA,
-  },
-  {
-    namespace: 'characters.rules',
-    info: {
-      group: 'Characters',
-      label: 'Character rules',
-      description: 'How many characters a player may have and the rules for making them.',
-    },
-    jsonSchema: {
-      type: 'object',
-      properties: {
-        maxCharacters: { type: 'integer', minimum: 1, maximum: 20 },
-        deleteEnabled: { type: 'boolean' },
-      },
-      required: ['maxCharacters', 'deleteEnabled'],
-    },
-  },
+  area('rbac.roles', roleRecordSchema),
+  area('economy.taxRules', taxRulePayloadSchema),
+  area('spatial.zones', zoneDefinitionSchema),
+  area('characters.rules', characterRulesSchema),
+  area('characters.spawnPoints', spawnPointRecordSchema),
+  area('access.rules', accessRulesSchema),
+  area('access.queue', queueRulesSchema),
 ];
 
 // The game client puts a new shape at the player's feet; the preview uses Legion Square.
@@ -266,6 +200,14 @@ export function mockConfig(name: string, payload: Record<string, unknown> | null
         ? { ...AT, heading: 90 }
         : true;
   switch (name) {
+    case 'treasuries':
+      return {
+        ok: true,
+        value: [
+          { id: 3, owner: 'government:state' },
+          { id: 41, owner: 'government:city' },
+        ],
+      };
     case 'configNamespaces':
       return {
         ok: true,
@@ -301,9 +243,9 @@ export function mockConfig(name: string, payload: Record<string, unknown> | null
     }
     case 'configDraft': {
       const value = payload?.['value'] as Record<string, unknown>;
-      const rate = value?.['rate'];
-      if (key.startsWith('economy.taxRules/') && (typeof rate !== 'number' || rate < 0 || rate > 100))
-        return fail('invalid_payload', 'rate: Too big: expected number to be <=100');
+      const rate = value?.['rateBps'];
+      if (key.startsWith('economy.taxRules/') && (typeof rate !== 'number' || rate < 0 || rate > 10_000))
+        return fail('invalid_payload', 'rateBps: Too big: expected number to be <=10000');
       const list = versions(key);
       const open = draftOf(key);
       if (open) open.value = value;
