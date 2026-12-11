@@ -63,6 +63,11 @@
   border-color: rgba(255, 100, 97, 0.35);
   color: var(--ov-danger);
 }
+.ov-button:disabled,
+.ov-button:disabled:hover {
+  opacity: 0.35;
+  cursor: default;
+}
 
 .ov-keys {
   display: inline-flex;

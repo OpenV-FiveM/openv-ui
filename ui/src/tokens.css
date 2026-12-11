@@ -87,3 +87,23 @@ body {
 .ov-interactive {
   pointer-events: auto;
 }
+
+/* Scrollbars (CEF is Chromium): thin, on the panel colours, no arrow buttons. */
+::-webkit-scrollbar {
+  width: 0.375rem;
+  height: 0.375rem;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ov-line-strong);
+  border-radius: 0.1875rem;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ov-text-muted);
+}
+::-webkit-scrollbar-button,
+::-webkit-scrollbar-corner {
+  display: none;
+}

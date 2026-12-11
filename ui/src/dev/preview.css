@@ -1,25 +1,127 @@
 .ov-dev {
   position: fixed;
-  left: var(--ov-space-4);
-  bottom: var(--ov-space-4);
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 1000;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--ov-space-2);
-  align-items: center;
-  max-width: 46rem;
-  padding: var(--ov-space-2);
+  flex-direction: column;
+  width: 15rem;
+  background: #111317;
+  border-right: var(--ov-hairline) solid var(--ov-line);
   pointer-events: auto;
-  font-size: var(--ov-text-sm);
+  animation: ov-dev-in var(--ov-slow) var(--ov-ease) both;
 }
-.ov-dev .ov-button {
-  min-height: 2rem;
-  padding: 0 var(--ov-space-3);
-  font-size: var(--ov-text-md);
+.ov-dev__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--ov-space-5) var(--ov-space-3) var(--ov-space-4) var(--ov-space-4);
 }
-.ov-dev select {
+.ov-dev__brand {
+  font-size: 2rem;
+}
+.ov-dev__hide {
+  display: inline-flex;
+  padding: var(--ov-space-1);
+  background: none;
+  border: none;
+  color: var(--ov-text-muted);
+  cursor: pointer;
+}
+.ov-dev__hide:hover {
+  color: var(--ov-text);
+}
+.ov-dev__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.ov-dev__group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--ov-space-3);
+}
+.ov-dev__title {
+  padding: var(--ov-space-2) var(--ov-space-4) var(--ov-space-1);
+  color: var(--ov-text-muted);
+  font-size: var(--ov-text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ov-dev__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ov-space-3);
+  padding: var(--ov-space-2) var(--ov-space-4);
+  background: none;
+  border: none;
+  color: var(--ov-text);
+  font-size: 1.125rem;
+  text-align: left;
+  cursor: pointer;
+}
+.ov-dev__item:hover {
+  background: var(--ov-surface-2);
+}
+.ov-dev__item--active,
+.ov-dev__item--active:hover {
+  background: var(--ov-inverse);
+  color: var(--ov-inverse-text);
+}
+.ov-dev__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ov-space-2);
+  padding: var(--ov-space-3) var(--ov-space-4) var(--ov-space-4);
+  border-top: var(--ov-hairline) solid var(--ov-line);
+}
+.ov-dev__backdrop {
+  display: flex;
+  align-items: center;
+  gap: var(--ov-space-2);
+  color: var(--ov-text-muted);
+}
+.ov-dev__backdrop select {
+  flex: 1;
+  min-width: 0;
   height: 2rem;
   background: var(--ov-surface-2);
   color: var(--ov-text);
   border: var(--ov-hairline) solid var(--ov-line);
   font: inherit;
+  font-size: var(--ov-text-sm);
+}
+.ov-dev .ov-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ov-space-2);
+  min-height: 2.5rem;
+}
+.ov-dev-tab {
+  position: fixed;
+  top: var(--ov-space-4);
+  left: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: var(--ov-space-1);
+  padding: var(--ov-space-2) var(--ov-space-3) var(--ov-space-2) var(--ov-space-2);
+  background: #111317;
+  border: var(--ov-hairline) solid var(--ov-line);
+  border-left: none;
+  color: var(--ov-text);
+  font-size: 1.125rem;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.ov-dev-docked #root {
+  left: 15rem;
+}
+@keyframes ov-dev-in {
+  from {
+    opacity: 0;
+    transform: translateX(-0.5rem);
+  }
 }

@@ -1,0 +1,214 @@
+// Preview only: a sample namespace for the Control Plane's Config section, kept in memory.
+
+const SCHEMA = {
+  type: 'object',
+  properties: {
+    enabled: { type: 'boolean' },
+    rate: { type: 'number', minimum: 0, maximum: 100 },
+    category: { type: 'string', enum: ['purchase', 'salary', 'transfer'] },
+    label: { type: 'string', maxLength: 40 },
+    exempt: { type: 'array', items: { type: 'string' } },
+    cap: { anyOf: [{ type: 'integer', minimum: 0 }, { type: 'null' }] },
+  },
+  required: ['enabled', 'rate', 'category', 'exempt', 'cap'],
+  additionalProperties: false,
+};
+
+interface Version {
+  version: number;
+  status: 'draft' | 'published' | 'superseded' | 'discarded';
+  value: unknown;
+  author: string;
+  reason: string | null;
+  createdAt: number;
+  publishedAt: number | null;
+}
+
+const HOUR = 3_600_000;
+const store = new Map<string, Version[]>([
+  [
+    'economy.taxRules/sales',
+    [
+      {
+        version: 1,
+        status: 'superseded',
+        value: { enabled: true, rate: 8, category: 'purchase', exempt: [], cap: null },
+        author: 'account:1',
+        reason: 'First sales tax',
+        createdAt: Date.now() - 48 * HOUR,
+        publishedAt: Date.now() - 48 * HOUR,
+      },
+      {
+        version: 2,
+        status: 'published',
+        value: { enabled: true, rate: 10, category: 'purchase', label: 'Sales', exempt: ['food'], cap: null },
+        author: 'account:1',
+        reason: 'Raised after the council vote',
+        createdAt: Date.now() - 2 * HOUR,
+        publishedAt: Date.now() - 2 * HOUR,
+      },
+    ],
+  ],
+  ['economy.taxRules/income', []],
+]);
+const DEFAULTS: Record<string, unknown> = {
+  'characters.rules/default': { maxCharacters: 3, deleteEnabled: true },
+  'economy.taxRules/income': { enabled: false, rate: 5, category: 'salary', exempt: [], cap: 5000 },
+};
+
+const fail = (reason: string, message?: string) => ({ ok: false, reason, ...(message ? { message } : {}) });
+const live = (key: string) => store.get(key)?.find((v) => v.status === 'published');
+const draftOf = (key: string) => store.get(key)?.find((v) => v.status === 'draft');
+const versions = (key: string) => {
+  if (!store.has(key)) store.set(key, []);
+  return store.get(key)!;
+};
+
+function changes(
+  before: unknown,
+  after: unknown,
+  path = '',
+): { path: string; before: unknown; after: unknown }[] {
+  const plain = (v: unknown): v is Record<string, unknown> =>
+    typeof v === 'object' && v !== null && !Array.isArray(v);
+  if (plain(before) && plain(after))
+    return [...new Set([...Object.keys(before), ...Object.keys(after)])]
+      .sort()
+      .flatMap((k) => changes(before[k], after[k], path ? `${path}.${k}` : k));
+  return JSON.stringify(before) === JSON.stringify(after) ? [] : [{ path, before, after }];
+}
+
+function publish(key: string, value: unknown, reason: string) {
+  const list = versions(key);
+  for (const v of list) if (v.status === 'published') v.status = 'superseded';
+  const version = list.length + 1;
+  list.push({
+    version,
+    status: 'published',
+    value,
+    author: 'account:1',
+    reason,
+    createdAt: Date.now(),
+    publishedAt: Date.now(),
+  });
+  return version;
+}
+
+const NAMESPACES = [
+  {
+    namespace: 'economy.taxRules',
+    info: {
+      group: 'Economy',
+      label: 'Tax rules',
+      description: 'Taxes the ledger takes from payments, one rule per tax.',
+    },
+    jsonSchema: SCHEMA,
+  },
+  {
+    namespace: 'characters.rules',
+    info: {
+      group: 'Characters',
+      label: 'Character rules',
+      description: 'How many characters a player may have and the rules for making them.',
+    },
+    jsonSchema: {
+      type: 'object',
+      properties: {
+        maxCharacters: { type: 'integer', minimum: 1, maximum: 20 },
+        deleteEnabled: { type: 'boolean' },
+      },
+      required: ['maxCharacters', 'deleteEnabled'],
+    },
+  },
+];
+
+const keysOf = (namespace: string) =>
+  [...new Set([...store.keys(), ...Object.keys(DEFAULTS)])]
+    .filter((id) => id.startsWith(`${namespace}/`))
+    .sort()
+    .map((id) => id.slice(namespace.length + 1));
+
+export function mockConfig(name: string, payload: Record<string, unknown> | null): unknown {
+  const key = `${String(payload?.['namespace'] ?? '')}/${String(payload?.['key'] ?? '')}`;
+  const now = live(key)?.value ?? DEFAULTS[key] ?? null;
+  switch (name) {
+    case 'configNamespaces':
+      return {
+        ok: true,
+        value: NAMESPACES.map((n) => ({
+          ...n,
+          keys: keysOf(n.namespace).map((k) => {
+            const id = `${n.namespace}/${k}`;
+            return {
+              key: k,
+              publishedVersion: live(id)?.version ?? null,
+              hasDefault: id in DEFAULTS,
+              draftVersion: draftOf(id)?.version ?? null,
+            };
+          }),
+        })),
+      };
+    case 'configRecord': {
+      const draft = draftOf(key);
+      return {
+        ok: true,
+        value: {
+          live: now,
+          publishedVersion: live(key)?.version ?? null,
+          draft: draft?.value ?? null,
+          draftVersion: draft?.version ?? null,
+          changes: draft ? changes(now, draft.value) : [],
+          history: versions(key)
+            .filter((v) => v.status !== 'draft')
+            .map(({ value: _value, ...rest }) => rest)
+            .reverse(),
+        },
+      };
+    }
+    case 'configDraft': {
+      const value = payload?.['value'] as Record<string, unknown>;
+      const rate = value?.['rate'];
+      if (key.startsWith('economy.taxRules/') && (typeof rate !== 'number' || rate < 0 || rate > 100))
+        return fail('invalid_payload', 'rate: Too big: expected number to be <=100');
+      const list = versions(key);
+      const open = draftOf(key);
+      if (open) open.value = value;
+      else
+        list.push({
+          version: list.length + 1,
+          status: 'draft',
+          value,
+          author: 'account:1',
+          reason: null,
+          createdAt: Date.now(),
+          publishedAt: null,
+        });
+      return { ok: true, value: { version: draftOf(key)!.version, changes: changes(now, value) } };
+    }
+    case 'configDiscard': {
+      const open = draftOf(key);
+      if (!open) return fail('no_draft');
+      open.status = 'discarded';
+      return { ok: true, value: true };
+    }
+    case 'configPublish': {
+      const open = draftOf(key);
+      if (!open) return fail('no_draft');
+      for (const v of versions(key)) if (v.status === 'published') v.status = 'superseded';
+      Object.assign(open, {
+        status: 'published',
+        reason: String(payload?.['reason']),
+        publishedAt: Date.now(),
+      });
+      return { ok: true, value: { version: open.version, changes: changes(now, open.value) } };
+    }
+    case 'configRollback': {
+      const source = versions(key).find((v) => v.version === payload?.['version']);
+      if (!source) return fail('not_found');
+      const version = publish(key, source.value, String(payload?.['reason']));
+      return { ok: true, value: { version, changes: changes(now, source.value) } };
+    }
+    default:
+      return null;
+  }
+}

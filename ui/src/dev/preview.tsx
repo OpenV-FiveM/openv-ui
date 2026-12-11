@@ -8,8 +8,37 @@ import {
   type MenuTree,
   type NotifyOptions,
 } from '@openv/contracts';
+import {
+  Ban,
+  BellOff,
+  ChevronLeft,
+  ChevronRight,
+  CircleCheck,
+  CircleHelp,
+  CircleX,
+  Clock,
+  EyeOff,
+  Image,
+  Info,
+  List,
+  Loader,
+  MessageSquare,
+  MousePointerClick,
+  PanelTop,
+  PanelTopClose,
+  Pin,
+  PinOff,
+  Settings,
+  ShieldCheck,
+  TextCursorInput,
+  TriangleAlert,
+  Users,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { mockConfig } from './mockConfig.ts';
 import { Button } from '../kit/Button.tsx';
 import { deliver, setMock } from '../nui.ts';
 import './preview.css';
@@ -161,7 +190,11 @@ setMock((name, payload) => {
   if (name === 'views:close') close((payload as { key: number }).key);
   if (name === 'views:escape' && open.length) close(open[open.length - 1]!);
   if (name.startsWith('menu:')) console.info(`[preview] ${name}`, payload);
-  if (name === 'view:request') return { ok: true, value: { ...MOCK_DOCTOR, generatedAt: Date.now() } };
+  if (name === 'view:request') {
+    const ask = payload as { name: string; payload: Record<string, unknown> | null };
+    if (ask.name === 'doctor') return { ok: true, value: { ...MOCK_DOCTOR, generatedAt: Date.now() } };
+    return mockConfig(ask.name, ask.payload);
+  }
   if (name === 'characters:list') return { ok: true, value: { characters: mockCharacters, max: 3 } };
   if (name === 'characters:select') return { ok: true, value: MOCK_SPAWNS };
   if (name === 'characters:create') {
@@ -252,9 +285,130 @@ const SAMPLES: NotifyOptions[] = [
   { type: 'standard', message: 'You picked up 2× Water Bottle' },
 ];
 
+interface Action {
+  label: string;
+  icon: LucideIcon;
+  run: () => void;
+}
+
+const SAMPLE_ICONS = {
+  success: CircleCheck,
+  warn: TriangleAlert,
+  error: CircleX,
+  info: Info,
+  standard: MessageSquare,
+};
+
+const GROUPS: { title: string; actions: Action[] }[] = [
+  {
+    title: 'Notifications',
+    actions: [
+      ...SAMPLES.map((s) => ({
+        label: labelOfType(s.type),
+        icon: SAMPLE_ICONS[s.type],
+        run: () => notify(s),
+      })),
+      {
+        label: 'Persistent',
+        icon: Pin,
+        run: () =>
+          notify({
+            type: 'info',
+            id: 'dev:persistent',
+            title: 'On duty',
+            message: 'Persistent until removed',
+          }),
+      },
+      {
+        label: 'Remove persistent',
+        icon: PinOff,
+        run: () => deliver({ type: 'notify:remove', payload: { id: 'dev:persistent' } }),
+      },
+      { label: 'Clear all', icon: BellOff, run: () => deliver({ type: 'notify:clear', payload: {} }) },
+    ],
+  },
+  {
+    title: 'Progress',
+    actions: [
+      { label: 'Start (5 s)', icon: Loader, run: () => progress('Repairing engine', 5000) },
+      { label: 'Cancel', icon: Ban, run: progressCancel },
+    ],
+  },
+  {
+    title: 'Prompts and overlays',
+    actions: [
+      {
+        label: 'Action prompt',
+        icon: MousePointerClick,
+        run: () =>
+          deliver({ type: 'action:show', payload: { parts: [{ key: 'E' }, { text: ' Enter vehicle' }] } }),
+      },
+      { label: 'Hide prompt', icon: EyeOff, run: () => deliver({ type: 'action:hide', payload: {} }) },
+      {
+        label: 'Info overlay',
+        icon: PanelTop,
+        run: () =>
+          deliver({
+            type: 'info:show',
+            payload: {
+              title: 'Blackjack',
+              description: 'Minimum bet $100\nMaximum bet $5,000\nDealer stands on 17',
+            },
+          }),
+      },
+      {
+        label: 'Close overlay',
+        icon: PanelTopClose,
+        run: () => deliver({ type: 'info:close', payload: {} }),
+      },
+      {
+        label: 'Idle warning',
+        icon: Clock,
+        run: () => deliver({ type: 'characters:afk', payload: { seconds: 252 } }),
+      },
+    ],
+  },
+  {
+    title: 'Dialogs',
+    actions: [
+      {
+        label: 'Confirm',
+        icon: CircleHelp,
+        run: () =>
+          confirm({
+            title: 'Sell vehicle?',
+            description: 'Sell your Karin Futo for $4,200.00. This cannot be undone.',
+            accept: 'Sell',
+            deny: 'Keep it',
+          }),
+      },
+      { label: 'Input', icon: TextCursorInput, run: () => show('ui:input', GIVE_CASH) },
+      { label: 'List menu', icon: List, run: () => show('ui:list', VENDING) },
+      { label: 'Settings menu', icon: Settings, run: () => show('ui:menu', SETTINGS) },
+    ],
+  },
+  {
+    title: 'Screens',
+    actions: [
+      { label: 'Characters', icon: Users, run: () => show('ui:characters', {}) },
+      {
+        label: 'Control Plane',
+        icon: ShieldCheck,
+        run: () => show('controlPlane:panel', { sections: ['doctor', 'config'], viewer: 'Preview' }),
+      },
+    ],
+  },
+];
+
+function labelOfType(type: string): string {
+  return type[0]!.toUpperCase() + type.slice(1);
+}
+
 function Toolbar() {
   const [backdrops, setBackdrops] = useState<string[]>([]);
   const [backdrop, setBackdrop] = useState(() => localStorage.getItem('ov-backdrop') ?? '');
+  const [hidden, setHidden] = useState(() => localStorage.getItem('ov-dev-hidden') === '1');
+  const [last, setLast] = useState<string | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -270,88 +424,77 @@ function Toolbar() {
     localStorage.setItem('ov-backdrop', backdrop);
     const body = document.body.style;
     body.background = backdrop
-      ? `#000 url("/backdrops/${encodeURIComponent(backdrop)}") center / cover`
+      ? `#000 url("/backdrops/${encodeURIComponent(backdrop)}") center / cover no-repeat fixed`
       : '#3a4048';
   }, [backdrop]);
 
+  // While the menu is open the game screen sits to its right, so the menu never covers a view.
+  useEffect(() => {
+    localStorage.setItem('ov-dev-hidden', hidden ? '1' : '0');
+    document.body.classList.toggle('ov-dev-docked', !hidden);
+  }, [hidden]);
+
+  if (hidden)
+    return (
+      <button type="button" className="ov-dev-tab ov-display" onClick={() => setHidden(false)}>
+        <ChevronRight size="1.25rem" /> Preview
+      </button>
+    );
+
   return (
-    <div className="ov-dev ov-panel">
-      <select value={backdrop} onChange={(e) => setBackdrop(e.target.value)}>
-        <option value="">no backdrop</option>
-        {backdrops.map((b) => (
-          <option key={b}>{b}</option>
+    <aside className="ov-dev">
+      <header className="ov-dev__head">
+        <span className="ov-dev__brand ov-display">Preview</span>
+        <button
+          type="button"
+          className="ov-dev__hide"
+          aria-label="Hide the menu"
+          onClick={() => setHidden(true)}
+        >
+          <ChevronLeft size="1.25rem" />
+        </button>
+      </header>
+      <div className="ov-dev__scroll">
+        {GROUPS.map((group) => (
+          <section key={group.title} className="ov-dev__group">
+            <div className="ov-dev__title">{group.title}</div>
+            {group.actions.map(({ label, icon: Icon, run }) => (
+              <button
+                key={label}
+                type="button"
+                className={`ov-dev__item ov-display${last === label ? ' ov-dev__item--active' : ''}`}
+                onClick={() => {
+                  setLast(label);
+                  run();
+                }}
+              >
+                <Icon size="1.125rem" strokeWidth={1.75} />
+                {label}
+              </button>
+            ))}
+          </section>
         ))}
-      </select>
-      {SAMPLES.map((s) => (
-        <Button key={s.type} onClick={() => notify(s)}>
-          {s.type}
+      </div>
+      <footer className="ov-dev__foot">
+        <label className="ov-dev__backdrop">
+          <Image size="1rem" />
+          <select value={backdrop} onChange={(e) => setBackdrop(e.target.value)}>
+            <option value="">No backdrop</option>
+            {backdrops.map((b) => (
+              <option key={b}>{b}</option>
+            ))}
+          </select>
+        </label>
+        <Button
+          onClick={() => {
+            setLast(null);
+            [...open].forEach((key) => close(key));
+          }}
+        >
+          <X size="1rem" /> Close all views
         </Button>
-      ))}
-      <Button
-        onClick={() =>
-          notify({
-            type: 'info',
-            id: 'dev:persistent',
-            title: 'On duty',
-            message: 'Persistent until removed',
-          })
-        }
-      >
-        persistent
-      </Button>
-      <Button onClick={() => deliver({ type: 'notify:remove', payload: { id: 'dev:persistent' } })}>
-        remove
-      </Button>
-      <Button onClick={() => deliver({ type: 'notify:clear', payload: {} })}>clear</Button>
-      <Button onClick={() => progress('Repairing engine', 5000)}>progress</Button>
-      <Button onClick={progressCancel}>cancel</Button>
-      <Button
-        onClick={() =>
-          deliver({
-            type: 'action:show',
-            payload: { parts: [{ key: 'E' }, { text: ' Enter vehicle' }] },
-          })
-        }
-      >
-        prompt
-      </Button>
-      <Button onClick={() => deliver({ type: 'action:hide', payload: {} })}>hide</Button>
-      <Button
-        onClick={() =>
-          deliver({
-            type: 'info:show',
-            payload: {
-              title: 'Blackjack',
-              description: 'Minimum bet $100\nMaximum bet $5,000\nDealer stands on 17',
-            },
-          })
-        }
-      >
-        info
-      </Button>
-      <Button onClick={() => deliver({ type: 'info:close', payload: {} })}>close info</Button>
-      <Button onClick={() => show('ui:input', GIVE_CASH)}>input</Button>
-      <Button onClick={() => show('ui:list', VENDING)}>list</Button>
-      <Button onClick={() => show('ui:menu', SETTINGS)}>menu</Button>
-      <Button onClick={() => show('ui:characters', {})}>characters</Button>
-      <Button onClick={() => show('controlPlane:panel', { sections: ['doctor'], viewer: 'Preview' })}>
-        control plane
-      </Button>
-      <Button onClick={() => deliver({ type: 'characters:afk', payload: { seconds: 252 } })}>afk</Button>
-      <Button
-        variant="primary"
-        onClick={() =>
-          confirm({
-            title: 'Sell vehicle?',
-            description: 'Sell your Karin Futo for $4,200.00. This cannot be undone.',
-            accept: 'Sell',
-            deny: 'Keep it',
-          })
-        }
-      >
-        confirm
-      </Button>
-    </div>
+      </footer>
+    </aside>
   );
 }
 
