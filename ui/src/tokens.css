@@ -1,0 +1,89 @@
+/*
+ * OpenV design tokens (docs/03-control-plane-and-ui.md §A.5 rule 8, §A.7). Views never hard-code colours.
+ * Flat near-black surfaces, square corners, hairline borders, condensed italic display type, one teal accent.
+ * CEF-safe (docs/03 §A.5): translucency comes from rgba backgrounds only, never from blurring what is behind.
+ */
+:root {
+  --ov-bg: #0d0f12;
+  --ov-surface: rgba(20, 23, 27, 0.96);
+  --ov-surface-2: #1b1f24;
+  --ov-surface-3: #252a30;
+  --ov-line: rgba(255, 255, 255, 0.08);
+  --ov-line-strong: rgba(255, 255, 255, 0.18);
+  --ov-scrim: rgba(8, 9, 11, 0.62);
+
+  --ov-text: #f1f3f5;
+  --ov-text-muted: #a2a9b2;
+  --ov-text-faint: #6b737d;
+  --ov-inverse: #f1f3f5;
+  --ov-inverse-text: #0d0f12;
+
+  --ov-accent: #2fd4c1;
+  --ov-accent-text: #05201d;
+  --ov-warn: #f2a72e;
+  --ov-danger: #ff6461;
+  --ov-danger-surface: #2a1617;
+  --ov-info: #6aa9ff;
+  --ov-success: var(--ov-accent);
+
+  --ov-radius: 0;
+  --ov-radius-sm: 0.125rem;
+  --ov-hairline: 0.0625rem;
+  --ov-stripe: 0.1875rem;
+
+  --ov-space-1: 0.25rem;
+  --ov-space-2: 0.5rem;
+  --ov-space-3: 0.75rem;
+  --ov-space-4: 1rem;
+  --ov-space-5: 1.5rem;
+  --ov-space-6: 2rem;
+  --ov-space-7: 3rem;
+
+  --ov-font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --ov-font-body: 'Inter', 'Segoe UI', sans-serif;
+  --ov-text-xs: 0.75rem;
+  --ov-text-sm: 0.8125rem;
+  --ov-text-md: 0.9375rem;
+  --ov-text-lg: 1.25rem;
+  --ov-text-xl: 1.75rem;
+  --ov-text-2xl: 3rem;
+
+  --ov-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ov-fast: 140ms;
+  --ov-slow: 260ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ov-fast: 0ms;
+    --ov-slow: 0ms;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+  color: var(--ov-text);
+  font-family: var(--ov-font-body);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+#root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ov-interactive {
+  pointer-events: auto;
+}

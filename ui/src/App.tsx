@@ -1,0 +1,50 @@
+import type { ConfirmOptions } from '@openv/contracts';
+import { useEffect, useState } from 'react';
+import type { UiPushes } from '../../src/shared/protocol.ts';
+import { Confirm } from './confirm/Confirm.tsx';
+import { Notifications } from './notify/Notifications.tsx';
+import { onPush, request } from './nui.ts';
+
+type OpenView = UiPushes['views:open'];
+
+export function App() {
+  const [views, setViews] = useState<OpenView[]>([]);
+
+  useEffect(() => {
+    const offs = [
+      onPush('views:open', (view) => setViews((list) => [...list, view])),
+      onPush('views:close', ({ key }) => setViews((list) => list.filter((v) => v.key !== key))),
+      onPush('ui:reset', () => setViews([])),
+    ];
+    void request('ui:ready', { userAgent: navigator.userAgent });
+    return () => {
+      for (const off of offs) off();
+    };
+  }, []);
+
+  // The client decides what Escape closes (the top closable view), so the page only reports it.
+  const keyboard = views.some((v) => v.keyboard);
+  useEffect(() => {
+    if (!keyboard) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') void request('views:escape', {});
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [keyboard]);
+
+  return (
+    <>
+      <Notifications />
+      {views.map((view) =>
+        view.viewId === 'ui:confirm' ? (
+          <Confirm
+            key={view.key}
+            options={view.props as ConfirmOptions}
+            answer={(accepted) => void request('views:answer', { key: view.key, value: { accepted } })}
+          />
+        ) : null,
+      )}
+    </>
+  );
+}

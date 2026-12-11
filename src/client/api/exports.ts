@@ -1,0 +1,43 @@
+import { UI_CLIENT_EXPORTS, type UiClientExports } from '@openv/contracts';
+import { InstanceTracker } from '@openv/shared';
+import { confirm } from '../confirm/confirm.ts';
+import { push } from '../nui/bridge.ts';
+import { releaseFocus } from '../nui/focus.ts';
+import { notify, notifyClear, notifyRemove } from '../notify/notify.ts';
+import { closeAll, closeOpenedBy } from '../views/views.ts';
+
+// Every call is tagged with the calling resource, like openv-core's (`client/api/install.ts`).
+type WithResource<T> = {
+  [K in keyof T]: T[K] extends (...args: infer A) => infer R ? (resource: string, ...args: A) => R : never;
+};
+
+const instances = new InstanceTracker();
+
+export function reset(): void {
+  closeAll();
+  notifyClear();
+  push('ui:reset', {});
+}
+
+const api: WithResource<UiClientExports> = {
+  uiHello(resource, instance) {
+    if (instances.hello(resource, String(instance))) closeOpenedBy(resource);
+  },
+  notify: (resource, options) => notify(options, resource),
+  notifyRemove: (_resource, id) => notifyRemove(id),
+  notifyClear: () => notifyClear(),
+  confirm: (resource, options) => confirm(options, resource),
+  reset: () => reset(),
+};
+
+const register = exports as unknown as (name: string, fn: (...args: unknown[]) => unknown) => void;
+const calls = api as unknown as Record<string, (resource: string, ...args: unknown[]) => unknown>;
+for (const name of UI_CLIENT_EXPORTS) {
+  register(name, (...args: unknown[]) => calls[name]!(GetInvokingResource() || 'unknown', ...args));
+}
+
+on('onClientResourceStop', (resource: string) => {
+  // openv-ui itself: release focus first so the player is never left with a stuck cursor.
+  if (resource === GetCurrentResourceName()) return releaseFocus();
+  if (instances.stopped(resource)) closeOpenedBy(resource);
+});

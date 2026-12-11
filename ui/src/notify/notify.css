@@ -1,0 +1,64 @@
+.ov-notify {
+  position: absolute;
+  top: var(--ov-space-7);
+  right: var(--ov-space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ov-space-2);
+  width: 24rem;
+}
+.ov-notify__item {
+  display: flex;
+  gap: var(--ov-space-3);
+  align-items: flex-start;
+  padding: var(--ov-space-3) var(--ov-space-4);
+  border-left: var(--ov-stripe) solid var(--ov-tone);
+  animation: ov-notify-in var(--ov-slow) var(--ov-ease) both;
+}
+.ov-notify__item--leaving {
+  animation: ov-notify-out var(--ov-fast) var(--ov-ease) both;
+}
+.ov-notify__icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+  color: var(--ov-tone);
+}
+.ov-notify__title {
+  font-size: var(--ov-text-lg);
+}
+.ov-notify__message {
+  margin-top: 0.125rem;
+  color: var(--ov-text-muted);
+  font-size: var(--ov-text-sm);
+  line-height: 1.35;
+  word-break: break-word;
+}
+.ov-tone-success {
+  --ov-tone: var(--ov-success);
+}
+.ov-tone-warn {
+  --ov-tone: var(--ov-warn);
+}
+.ov-tone-error {
+  --ov-tone: var(--ov-danger);
+}
+.ov-tone-info {
+  --ov-tone: var(--ov-info);
+}
+.ov-tone-standard {
+  --ov-tone: var(--ov-text-muted);
+}
+@keyframes ov-notify-in {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+@keyframes ov-notify-out {
+  to {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
