@@ -104,6 +104,10 @@ const activityOf = (accountId: number) => {
   }));
 };
 const NAMES: Record<number, string> = { 11: 'Preview', 13: 'Nova', 14: 'Kestrel' };
+const LOG = [11, 13, 12]
+  .flatMap((id) => activityOf(id))
+  .sort((x, y) => y.at - x.at)
+  .map((e, i) => Object.assign(e, { id: 2000 - i, correlationId: `01KC0Q4M3V7X8Y9Z0A1B2C${2000 - i}` }));
 const accounts = new Map<number, { roles: string[]; overrides: Override[] }>([
   [11, { roles: ['owner'], overrides: [] }],
   [
@@ -136,6 +140,39 @@ const entry = (id: number) => {
 export function mockRoles(name: string, payload: Record<string, unknown> | null): unknown {
   const p = payload ?? {};
   if (name === 'roles') return { ok: true, value: ROLES };
+  if (name === 'events') {
+    const q = p as {
+      stream: string | null;
+      name: string | null;
+      correlationId: string | null;
+      who: string | null;
+      before: number | null;
+      after: number | null;
+    };
+    if (q.after !== null && Math.random() < 0.5) {
+      const id = Math.max(q.after, ...LOG.map((e) => e.id)) + 1;
+      LOG.unshift({
+        id,
+        stream: 'security_telemetry',
+        name: 'rpc:rejected',
+        correlationId: `01KC0Q4M3V7X8Y9Z0A1B2C${id}`,
+        actor: 'account:13',
+        subject: 'account:13',
+        data: JSON.stringify({ rpc: 'controlPlane:roles', failure: 'rate_limited' }),
+        at: Date.now(),
+      });
+    }
+    const events = LOG.filter(
+      (e) =>
+        (!q.stream || e.stream === q.stream) &&
+        (!q.name || e.name === q.name) &&
+        (!q.correlationId || e.correlationId === q.correlationId) &&
+        (!q.who || e.actor === q.who || e.subject === q.who) &&
+        (q.before === null || e.id < q.before) &&
+        (q.after === null || e.id > q.after),
+    );
+    return { ok: true, value: { events: events.slice(0, 50), more: false } };
+  }
   if (name === 'activity') {
     const stream = p.stream as string | null;
     const events = activityOf(Number(p.accountId)).filter((e) => !stream || e.stream === stream);

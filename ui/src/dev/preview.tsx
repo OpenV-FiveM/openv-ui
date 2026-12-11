@@ -402,7 +402,7 @@ const GROUPS: { title: string; actions: Action[] }[] = [
         icon: ShieldCheck,
         run: () =>
           show('controlPlane:panel', {
-            sections: ['doctor', 'players', 'roles', 'config'],
+            sections: ['doctor', 'players', 'logs', 'roles', 'config'],
             viewer: 'Preview',
           }),
       },
