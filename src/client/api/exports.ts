@@ -24,6 +24,7 @@ import {
   progressFail,
   progressFinish,
 } from '../progress/progress.ts';
+import { viewClose, viewOpen, viewPush } from '../views/modules.ts';
 import { closeAll, closeOpenedBy } from '../views/views.ts';
 
 // Every call is tagged with the calling resource, like openv-core's (`client/api/install.ts`).
@@ -75,6 +76,10 @@ const api: WithResource<UiClientExports> = {
   progressFinish: () => progressFinish(),
   progressCurrent: () => progressCurrent(),
   reset: () => reset(),
+  viewOpen: (resource, viewId, props, onRequest, onClose) =>
+    viewOpen(resource, viewId, props, onRequest, onClose),
+  viewPush: (resource, key, type, payload) => viewPush(resource, key, type, payload),
+  viewClose: (resource, key) => viewClose(resource, key),
 };
 
 const register = exports as unknown as (name: string, fn: (...args: unknown[]) => unknown) => void;

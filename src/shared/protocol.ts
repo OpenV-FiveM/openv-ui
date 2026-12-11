@@ -47,7 +47,10 @@ export interface UiPushes {
   'notify:add': ShownNotification;
   'notify:remove': { id: string };
   'notify:clear': Empty;
-  'views:open': { key: number; viewId: ViewId; props: ViewProps[ViewId]; keyboard: boolean };
+  /** openv-ui's own views (`ViewId`) and module views (any declared id). */
+  'views:open': { key: number; viewId: string; props: unknown; keyboard: boolean };
+  /** A module's `view.push(type, payload)` to its open view. */
+  'view:message': { key: number; type: string; payload: unknown };
   'views:close': { key: number };
   'progress:start': { key: number; label: string; duration: number };
   'progress:end': { key: number; result: ProgressResult };
@@ -86,6 +89,8 @@ export interface UiRequests {
   'characters:delete': { input: { id: number }; output: Outcome<null> };
   'characters:select': { input: { id: number }; output: Outcome<SpawnPoint[]> };
   'characters:spawn': { input: { spawnPointId: string }; output: Outcome<null> };
+  /** A module view asks its opening resource (answered by its `onRequest`). */
+  'view:request': { input: { key: number; name: string; payload: unknown }; output: unknown };
   /** The view closed without an answer (a Cancel button). */
   'views:close': { input: { key: number }; output: null };
   /** Escape was pressed in the page; the client closes the top closable view. */

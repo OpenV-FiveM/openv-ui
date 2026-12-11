@@ -28,10 +28,7 @@ function notify({ id, duration, ...rest }: NotifyOptions): void {
   });
 }
 
-function show(
-  viewId: 'ui:confirm' | 'ui:input' | 'ui:list' | 'ui:menu' | 'ui:characters',
-  props: unknown,
-): void {
+function show(viewId: string, props: unknown): void {
   const key = nextKey++;
   open.push(key);
   deliver({ type: 'views:open', payload: { key, viewId, props: props as never, keyboard: true } });
@@ -164,6 +161,7 @@ setMock((name, payload) => {
   if (name === 'views:close') close((payload as { key: number }).key);
   if (name === 'views:escape' && open.length) close(open[open.length - 1]!);
   if (name.startsWith('menu:')) console.info(`[preview] ${name}`, payload);
+  if (name === 'view:request') return { ok: true, value: { ...MOCK_DOCTOR, generatedAt: Date.now() } };
   if (name === 'characters:list') return { ok: true, value: { characters: mockCharacters, max: 3 } };
   if (name === 'characters:select') return { ok: true, value: MOCK_SPAWNS };
   if (name === 'characters:create') {
@@ -187,6 +185,35 @@ setMock((name, payload) => {
   }
   return null;
 });
+
+const MOCK_DOCTOR = {
+  generatedAt: 0,
+  status: 'FAIL',
+  checks: [
+    { id: 'database.connection', area: 'database', status: 'PASS', message: 'connected, probe 51 ms' },
+    {
+      id: 'rbac.owner',
+      area: 'rbac',
+      status: 'WARN',
+      message: 'nobody holds the owner role',
+      fix: 'Run role add <account id> owner in the server console.',
+    },
+    {
+      id: 'migrations.pending',
+      area: 'migrations',
+      status: 'PASS',
+      message: 'openv-core: 9 applied, none pending',
+    },
+    { id: 'ledger.balance', area: 'ledger', status: 'PASS', message: '10 accounts balance to 0' },
+    {
+      id: 'convars.network',
+      area: 'convars',
+      status: 'FAIL',
+      message: 'a server-authoritative network convar is not set',
+      fix: 'Sample fix text (preview only).',
+    },
+  ],
+};
 
 const DAY = 86_400_000;
 let mockCharacters: CharacterSummary[] = [
@@ -307,6 +334,9 @@ function Toolbar() {
       <Button onClick={() => show('ui:list', VENDING)}>list</Button>
       <Button onClick={() => show('ui:menu', SETTINGS)}>menu</Button>
       <Button onClick={() => show('ui:characters', {})}>characters</Button>
+      <Button onClick={() => show('controlPlane:panel', { sections: ['doctor'], viewer: 'Preview' })}>
+        control plane
+      </Button>
       <Button onClick={() => deliver({ type: 'characters:afk', payload: { seconds: 252 } })}>afk</Button>
       <Button
         variant="primary"
