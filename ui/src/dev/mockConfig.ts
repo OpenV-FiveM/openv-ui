@@ -79,6 +79,22 @@ const store = new Map<string, Version[]>([
   ],
 ]);
 const DEFAULTS: Record<string, unknown> = {
+  'characters.spawnPoints/lsia': {
+    label: 'LSIA',
+    x: -1037.7,
+    y: -2737.8,
+    z: 20.2,
+    heading: 330,
+    enabled: true,
+  },
+  'characters.spawnPoints/alta': {
+    label: 'Alta Street',
+    x: -266.5,
+    y: -955.8,
+    z: 31.2,
+    heading: 205,
+    enabled: true,
+  },
   'characters.rules/default': { maxCharacters: 3, deleteEnabled: true },
   'economy.taxRules/income': { enabled: false, rate: 5, category: 'salary', exempt: [], cap: 5000 },
 };
@@ -122,6 +138,26 @@ function publish(key: string, value: unknown, reason: string) {
 }
 
 const NAMESPACES = [
+  {
+    namespace: 'characters.spawnPoints',
+    info: {
+      group: 'Characters',
+      label: 'Spawn points',
+      description: 'Where a character can choose to wake up.',
+    },
+    jsonSchema: {
+      type: 'object',
+      properties: {
+        label: { type: 'string', minLength: 1, maxLength: 64 },
+        x: { type: 'number' },
+        y: { type: 'number' },
+        z: { type: 'number' },
+        heading: { type: 'number' },
+        enabled: { type: 'boolean' },
+      },
+      required: ['label', 'x', 'y', 'z', 'heading', 'enabled'],
+    },
+  },
   {
     namespace: 'spatial.zones',
     info: { group: 'World', label: 'Zones', description: 'Areas of the map other systems react to.' },
@@ -182,7 +218,11 @@ export function mockConfig(name: string, payload: Record<string, unknown> | null
   const key = `${String(payload?.['namespace'] ?? '')}/${String(payload?.['key'] ?? '')}`;
   const now = live(key)?.value ?? DEFAULTS[key] ?? null;
   if (name.startsWith('builder'))
-    return name === 'builderConvert' ? (BUILDER_SHAPES[String(payload?.['type'])] ?? null) : true;
+    return name === 'builderConvert'
+      ? (BUILDER_SHAPES[String(payload?.['type'])] ?? null)
+      : name === 'builderHere'
+        ? { ...AT, heading: 90 }
+        : true;
   switch (name) {
     case 'configNamespaces':
       return {
