@@ -1,5 +1,6 @@
-import { CHARACTER_EVENTS, UI_EVENTS, UI_RPCS } from '@openv/contracts';
-import { Rpc } from '@openv/sdk-client';
+import { CHARACTER_EVENTS, KERNEL_KEYBINDS, UI_EVENTS, UI_RPCS } from '@openv/contracts';
+import { Keybinds, Rpc } from '@openv/sdk-client';
+import { progress, progressCancel, progressCancelFor } from '../progress/progress.ts';
 import { confirm } from '../confirm/confirm.ts';
 import { notify, notifyClear, notifyRemove } from '../notify/notify.ts';
 import { closeForLogout } from '../views/views.ts';
@@ -10,8 +11,14 @@ const results = [
   Rpc.on(UI_EVENTS.notifyRemove, ({ id }) => notifyRemove(id)),
   Rpc.on(UI_EVENTS.notifyClear, () => notifyClear()),
   Rpc.register(UI_RPCS.confirm, async (options) => ({ accepted: await confirm(options, 'server') })),
-  // Logout: back to selection, every view but system ones closes (docs/03 §A.4).
-  Rpc.on(CHARACTER_EVENTS.selecting, () => closeForLogout()),
+  Rpc.register(UI_RPCS.progress, async (options) => ({ result: await progress(options, 'server') })),
+  // Logout: back to selection, every view but system ones closes (docs/03 §A.4); a running action cancels.
+  Rpc.on(CHARACTER_EVENTS.selecting, () => {
+    progressCancelFor(null);
+    closeForLogout();
+  }),
+  // Sandbox cancels a progress action when the cancel key is released.
+  Keybinds.on(KERNEL_KEYBINDS.cancel, 'up', () => progressCancel()),
 ];
 for (const result of results)
   if (!result.ok) console.error(`[openv-ui] could not listen to the server: ${result.reason}`);

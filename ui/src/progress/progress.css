@@ -1,0 +1,54 @@
+.ov-progress {
+  position: absolute;
+  left: 50%;
+  bottom: 9.5rem;
+  width: 27.5rem;
+  padding: var(--ov-space-3) var(--ov-space-4) var(--ov-space-4);
+  transform: translateX(-50%);
+  animation: ov-progress-in var(--ov-fast) var(--ov-ease) both;
+}
+.ov-progress--ended {
+  animation: ov-progress-out var(--ov-slow) var(--ov-ease) 0.45s both;
+}
+.ov-progress__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ov-space-3);
+  font-size: var(--ov-text-lg);
+}
+.ov-progress__label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ov-progress__track {
+  height: 0.25rem;
+  margin-top: var(--ov-space-2);
+  background: var(--ov-line);
+  overflow: hidden;
+}
+.ov-progress__fill {
+  height: 100%;
+  background: var(--ov-accent);
+  transform-origin: left center;
+}
+.ov-progress--cancel .ov-progress__fill,
+.ov-progress--fail .ov-progress__fill {
+  background: var(--ov-danger);
+}
+.ov-progress--cancel .ov-progress__percent,
+.ov-progress--fail .ov-progress__percent {
+  color: var(--ov-danger);
+}
+@keyframes ov-progress-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 0.5rem);
+  }
+}
+@keyframes ov-progress-out {
+  to {
+    opacity: 0;
+  }
+}

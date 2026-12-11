@@ -1,4 +1,4 @@
-import type { ConfirmOptions, NotifyIcon, NotifyType } from '@openv/contracts';
+import type { ConfirmOptions, NotifyIcon, NotifyType, ProgressResult } from '@openv/contracts';
 
 /**
  * The game client and the page talk over two channels (pattern: Framework-V `fv-ui/src/shared/protocol.ts`):
@@ -31,6 +31,8 @@ export interface UiPushes {
   'notify:clear': Empty;
   'views:open': { key: number; viewId: ViewId; props: ViewProps[ViewId]; keyboard: boolean };
   'views:close': { key: number };
+  'progress:start': { key: number; label: string; duration: number };
+  'progress:end': { key: number; result: ProgressResult };
   'ui:reset': Empty;
 }
 

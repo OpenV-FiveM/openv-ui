@@ -25,6 +25,22 @@ function confirm(props: ConfirmOptions): void {
   deliver({ type: 'views:open', payload: { key, viewId: 'ui:confirm', props, keyboard: true } });
 }
 
+let progressKey = 0;
+let progressTimer = 0;
+function progress(label: string, duration: number): void {
+  window.clearTimeout(progressTimer);
+  const key = ++progressKey;
+  deliver({ type: 'progress:start', payload: { key, label, duration } });
+  progressTimer = window.setTimeout(
+    () => deliver({ type: 'progress:end', payload: { key, result: 'done' } }),
+    duration,
+  );
+}
+function progressCancel(): void {
+  window.clearTimeout(progressTimer);
+  deliver({ type: 'progress:end', payload: { key: progressKey, result: 'cancel' } });
+}
+
 function close(key: number, value?: unknown): void {
   const at = open.indexOf(key);
   if (at === -1) return;
@@ -101,6 +117,8 @@ function Toolbar() {
         remove
       </Button>
       <Button onClick={() => deliver({ type: 'notify:clear', payload: {} })}>clear</Button>
+      <Button onClick={() => progress('Repairing engine', 5000)}>progress</Button>
+      <Button onClick={progressCancel}>cancel</Button>
       <Button
         variant="primary"
         onClick={() =>

@@ -4,6 +4,14 @@ import { confirm } from '../confirm/confirm.ts';
 import { push } from '../nui/bridge.ts';
 import { releaseFocus } from '../nui/focus.ts';
 import { notify, notifyClear, notifyRemove } from '../notify/notify.ts';
+import {
+  progress,
+  progressCancel,
+  progressCancelFor,
+  progressCurrent,
+  progressFail,
+  progressFinish,
+} from '../progress/progress.ts';
 import { closeAll, closeOpenedBy } from '../views/views.ts';
 
 // Every call is tagged with the calling resource, like openv-core's (`client/api/install.ts`).
@@ -13,7 +21,14 @@ type WithResource<T> = {
 
 const instances = new InstanceTracker();
 
+/** Everything a resource opened: its views and its progress action. */
+function release(resource: string): void {
+  closeOpenedBy(resource);
+  progressCancelFor(resource);
+}
+
 export function reset(): void {
+  progressCancelFor(null);
   closeAll();
   notifyClear();
   push('ui:reset', {});
@@ -21,12 +36,17 @@ export function reset(): void {
 
 const api: WithResource<UiClientExports> = {
   uiHello(resource, instance) {
-    if (instances.hello(resource, String(instance))) closeOpenedBy(resource);
+    if (instances.hello(resource, String(instance))) release(resource);
   },
   notify: (resource, options) => notify(options, resource),
   notifyRemove: (_resource, id) => notifyRemove(id),
   notifyClear: () => notifyClear(),
   confirm: (resource, options) => confirm(options, resource),
+  progress: (resource, options, callbacks) => progress(options, resource, callbacks),
+  progressCancel: (_resource, force) => progressCancel(force === true),
+  progressFail: () => progressFail(),
+  progressFinish: () => progressFinish(),
+  progressCurrent: () => progressCurrent(),
   reset: () => reset(),
 };
 
@@ -39,5 +59,5 @@ for (const name of UI_CLIENT_EXPORTS) {
 on('onClientResourceStop', (resource: string) => {
   // openv-ui itself: release focus first so the player is never left with a stuck cursor.
   if (resource === GetCurrentResourceName()) return releaseFocus();
-  if (instances.stopped(resource)) closeOpenedBy(resource);
+  if (instances.stopped(resource)) release(resource);
 });

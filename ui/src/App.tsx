@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { UiPushes } from '../../src/shared/protocol.ts';
 import { Confirm } from './confirm/Confirm.tsx';
 import { Notifications } from './notify/Notifications.tsx';
+import { Progress } from './progress/Progress.tsx';
 import { onPush, request } from './nui.ts';
 
 type OpenView = UiPushes['views:open'];
@@ -36,6 +37,7 @@ export function App() {
   return (
     <>
       <Notifications />
+      <Progress />
       {views.map((view) =>
         view.viewId === 'ui:confirm' ? (
           <Confirm
