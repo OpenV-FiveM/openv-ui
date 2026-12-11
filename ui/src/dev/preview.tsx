@@ -1,3 +1,4 @@
+import { mockMoney } from './mockMoney.ts';
 import { mockRoles } from './mockRoles.ts';
 import {
   NOTIFY_DEFAULT_MS,
@@ -197,6 +198,8 @@ setMock((name, payload) => {
     const ask = payload as { name: string; payload: Record<string, unknown> | null };
     if (ask.name === 'doctor') return { ok: true, value: { ...MOCK_DOCTOR, generatedAt: Date.now() } };
     if (ask.name === 'sessions') return { ok: true, value: mockSessions() };
+    const money = mockMoney(ask.name, ask.payload);
+    if (money !== undefined) return money;
     const role = mockRoles(ask.name, ask.payload);
     if (role !== undefined) return role;
     return mockConfig(ask.name, ask.payload);
@@ -402,7 +405,8 @@ const GROUPS: { title: string; actions: Action[] }[] = [
         icon: ShieldCheck,
         run: () =>
           show('controlPlane:panel', {
-            sections: ['doctor', 'players', 'logs', 'roles', 'config'],
+            sections: ['doctor', 'players', 'money', 'logs', 'roles', 'config'],
+            actions: ['moneyAdjust', 'moneyUndo'],
             viewer: 'Preview',
           }),
       },
