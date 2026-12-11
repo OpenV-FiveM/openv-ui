@@ -159,6 +159,31 @@ function Toolbar() {
       <Button onClick={() => deliver({ type: 'notify:clear', payload: {} })}>clear</Button>
       <Button onClick={() => progress('Repairing engine', 5000)}>progress</Button>
       <Button onClick={progressCancel}>cancel</Button>
+      <Button
+        onClick={() =>
+          deliver({
+            type: 'action:show',
+            payload: { parts: [{ key: 'E' }, { text: ' Enter vehicle' }] },
+          })
+        }
+      >
+        prompt
+      </Button>
+      <Button onClick={() => deliver({ type: 'action:hide', payload: {} })}>hide</Button>
+      <Button
+        onClick={() =>
+          deliver({
+            type: 'info:show',
+            payload: {
+              title: 'Blackjack',
+              description: 'Minimum bet $100\nMaximum bet $5,000\nDealer stands on 17',
+            },
+          })
+        }
+      >
+        info
+      </Button>
+      <Button onClick={() => deliver({ type: 'info:close', payload: {} })}>close info</Button>
       <Button onClick={() => show('ui:input', GIVE_CASH)}>input</Button>
       <Button onClick={() => show('ui:list', VENDING)}>list</Button>
       <Button

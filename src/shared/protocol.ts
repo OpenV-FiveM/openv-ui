@@ -6,6 +6,7 @@ import type {
   NotifyType,
   ProgressResult,
 } from '@openv/contracts';
+import type { PromptPart } from '../domain/prompt.ts';
 
 /**
  * The game client and the page talk over two channels (pattern: Framework-V `fv-ui/src/shared/protocol.ts`):
@@ -42,6 +43,10 @@ export interface UiPushes {
   'views:close': { key: number };
   'progress:start': { key: number; label: string; duration: number };
   'progress:end': { key: number; result: ProgressResult };
+  'action:show': { parts: PromptPart[] };
+  'action:hide': Empty;
+  'info:show': { title: string; description?: string };
+  'info:close': Empty;
   'ui:reset': Empty;
 }
 

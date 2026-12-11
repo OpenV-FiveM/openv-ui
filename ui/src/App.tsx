@@ -2,6 +2,7 @@ import type { ConfirmOptions, InputOptions, ListMenus } from '@openv/contracts';
 import { useEffect, useState } from 'react';
 import type { UiPushes } from '../../src/shared/protocol.ts';
 import { Confirm } from './confirm/Confirm.tsx';
+import { Hud } from './hud/Hud.tsx';
 import { InputDialog } from './input/InputDialog.tsx';
 import { ListMenu } from './list/ListMenu.tsx';
 import { Notifications } from './notify/Notifications.tsx';
@@ -38,6 +39,7 @@ export function App() {
 
   return (
     <>
+      <Hud />
       <Notifications />
       <Progress />
       {views.map((view) => {

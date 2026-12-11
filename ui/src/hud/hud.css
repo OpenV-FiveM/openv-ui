@@ -1,0 +1,46 @@
+.ov-action {
+  position: absolute;
+  left: 50%;
+  bottom: 4.5rem;
+  display: flex;
+  align-items: center;
+  gap: var(--ov-space-2);
+  padding: var(--ov-space-2) var(--ov-space-4);
+  font-size: var(--ov-text-lg);
+  transform: translateX(-50%);
+  animation: ov-action-in var(--ov-fast) var(--ov-ease) both;
+}
+.ov-action .ov-key__cap {
+  font-size: var(--ov-text-sm);
+}
+.ov-info {
+  position: absolute;
+  top: 50%;
+  left: var(--ov-space-6);
+  width: 22rem;
+  padding: var(--ov-space-4) var(--ov-space-5);
+  transform: translateY(-50%);
+  animation: ov-info-in var(--ov-slow) var(--ov-ease) both;
+}
+.ov-info__title {
+  font-size: var(--ov-text-xl);
+}
+.ov-info__description {
+  margin: var(--ov-space-2) 0 0;
+  color: var(--ov-text-muted);
+  font-size: var(--ov-text-md);
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+@keyframes ov-action-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 0.5rem);
+  }
+}
+@keyframes ov-info-in {
+  from {
+    opacity: 0;
+    transform: translate(-1rem, -50%);
+  }
+}

@@ -2,6 +2,7 @@ import { CHARACTER_EVENTS, KERNEL_KEYBINDS, UI_EVENTS, UI_RPCS } from '@openv/co
 import { Keybinds, Rpc } from '@openv/sdk-client';
 import { progress, progressCancel, progressCancelFor } from '../progress/progress.ts';
 import { confirm } from '../confirm/confirm.ts';
+import { actionHideAll } from '../hud/hud.ts';
 import { notify, notifyClear, notifyRemove } from '../notify/notify.ts';
 import { closeForLogout } from '../views/views.ts';
 
@@ -15,6 +16,7 @@ const results = [
   // Logout: back to selection, every view but system ones closes (docs/03 §A.4); a running action cancels.
   Rpc.on(CHARACTER_EVENTS.selecting, () => {
     progressCancelFor(null);
+    actionHideAll();
     closeForLogout();
   }),
   // Sandbox cancels a progress action when the cancel key is released.

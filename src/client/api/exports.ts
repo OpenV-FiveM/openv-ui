@@ -1,6 +1,15 @@
 import { UI_CLIENT_EXPORTS, type UiClientExports } from '@openv/contracts';
 import { InstanceTracker } from '@openv/shared';
 import { confirm } from '../confirm/confirm.ts';
+import {
+  actionHide,
+  actionHideAll,
+  actionShow,
+  hudReleaseFor,
+  infoClose,
+  infoIsOpen,
+  infoShow,
+} from '../hud/hud.ts';
 import { input } from '../input/input.ts';
 import { listMenu } from '../list/list.ts';
 import { push } from '../nui/bridge.ts';
@@ -27,10 +36,12 @@ const instances = new InstanceTracker();
 function release(resource: string): void {
   closeOpenedBy(resource);
   progressCancelFor(resource);
+  hudReleaseFor(resource);
 }
 
 export function reset(): void {
   progressCancelFor(null);
+  hudReleaseFor(null);
   closeAll();
   notifyClear();
   push('ui:reset', {});
@@ -44,6 +55,12 @@ const api: WithResource<UiClientExports> = {
   notifyRemove: (_resource, id) => notifyRemove(id),
   notifyClear: () => notifyClear(),
   confirm: (resource, options) => confirm(options, resource),
+  actionShow: (resource, id, message) => actionShow(id, message, resource),
+  actionHide: (_resource, id) => actionHide(id),
+  actionHideAll: () => actionHideAll(),
+  infoShow: (resource, title, description) => infoShow(title, description, resource),
+  infoClose: () => infoClose(),
+  infoIsOpen: () => infoIsOpen(),
   input: (resource, options) => input(options, resource),
   listMenu: (resource, menus) => listMenu(menus, resource),
   progress: (resource, options, callbacks) => progress(options, resource, callbacks),
