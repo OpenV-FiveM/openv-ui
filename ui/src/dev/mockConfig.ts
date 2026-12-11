@@ -77,6 +77,42 @@ const store = new Map<string, Version[]>([
         createdAt: Date.now() - 24 * HOUR,
         publishedAt: Date.now() - 24 * HOUR,
       },
+      {
+        version: 2,
+        status: 'draft',
+        value: {
+          label: 'Legion Square',
+          shape: {
+            type: 'box',
+            center: { x: 210, y: -920, z: 30 },
+            length: 80,
+            width: 60,
+            heading: 50,
+            minZ: 20,
+            maxZ: 60,
+          },
+          bucket: 0,
+          enabled: true,
+        },
+        author: 'account:1',
+        reason: null,
+        createdAt: Date.now() - HOUR,
+        publishedAt: null,
+      },
+    ],
+  ],
+  [
+    'characters.spawnPoints/alta',
+    [
+      {
+        version: 1,
+        status: 'draft',
+        value: { label: 'Alta Street', x: -250.1, y: -940.3, z: 31.2, heading: 205, enabled: true },
+        author: 'account:1',
+        reason: null,
+        createdAt: Date.now() - HOUR,
+        publishedAt: null,
+      },
     ],
   ],
 ]);
@@ -277,6 +313,17 @@ export function mockConfig(name: string, payload: Record<string, unknown> | null
         publishedAt: Date.now(),
       });
       return { ok: true, value: { version: open.version, changes: changes(now, open.value) } };
+    }
+    case 'configPublishSet': {
+      const records = (payload?.['records'] as { namespace: string; key: string }[]) ?? [];
+      if (records.some((r) => !draftOf(r.namespace + '/' + r.key))) return fail('no_draft');
+      return {
+        ok: true,
+        value: records.map((r) => ({
+          ...r,
+          ...(mockConfig('configPublish', { ...r, reason: payload?.['reason'] }) as { value: object }).value,
+        })),
+      };
     }
     case 'configRollback': {
       const source = versions(key).find((v) => v.version === payload?.['version']);
