@@ -11,6 +11,7 @@ import { Keybinds } from '@openv/sdk-client';
 import { applySelect } from '../../domain/menu.ts';
 import { onRequest, push } from '../nui/bridge.ts';
 import { closeView, isSuspended, openView, setSuspended } from '../views/views.ts';
+import { playUi } from '../sounds/sounds.ts';
 
 // Sandbox's settings menu (sandbox-menu `client/component.lua`, `client/nui.lua`).
 const view = UI_VIEWS.menu as ViewDefinition & { id: 'ui:menu' };
@@ -93,13 +94,16 @@ onRequest('menu:select', ({ key, menu, item, value }) => {
     return null;
   }
   items![index] = applied.item;
+  if (applied.item.type === 'button' || applied.item.type === 'advanced') playUi('SELECT');
   tell(open.onEvent, { kind: 'select', menu, item, value: applied.value });
   return null;
 });
 
 onRequest('menu:open', ({ key, menu, back }) => {
-  if (open?.key === key && open.menus.has(menu))
+  if (open?.key === key && open.menus.has(menu)) {
+    playUi(back ? 'CANCEL' : 'SELECT');
     tell(open.onEvent, { kind: 'open', menu, back: Boolean(back) });
+  }
   return null;
 });
 

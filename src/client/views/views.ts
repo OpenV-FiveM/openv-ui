@@ -3,6 +3,9 @@ import { closedOnLogout, escapeTarget, focusOf, openedBy, type OpenView } from '
 import type { ViewId, ViewProps } from '../../shared/protocol.ts';
 import { onRequest, push } from '../nui/bridge.ts';
 import { applyFocus } from '../nui/focus.ts';
+import { isDialog, playUi } from '../sounds/sounds.ts';
+
+const dialogKey = (key: number) => isDialog(views.find((v) => v.key === key)?.def.id ?? '');
 
 interface Entry extends OpenView {
   /** Called once with the view's answer, or with undefined when it closes without one. */
@@ -56,17 +59,20 @@ export const closeOpenedBy = (resource: string): void => closeAll(openedBy(views
 export const closeForLogout = (): void => closeAll(closedOnLogout(views));
 
 onRequest('views:answer', ({ key, value }) => {
+  if (dialogKey(Number(key))) playUi('SELECT');
   closeView(Number(key), value);
   return null;
 });
 
 onRequest('views:close', ({ key }) => {
+  if (dialogKey(Number(key))) playUi('BACK');
   closeView(Number(key));
   return null;
 });
 
 onRequest('views:escape', () => {
   const target = escapeTarget(views);
+  if (target && isDialog(target.def.id)) playUi('BACK');
   if (target) closeView(target.key);
   return null;
 });
