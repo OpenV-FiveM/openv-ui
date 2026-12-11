@@ -1,3 +1,4 @@
+import { mockRoles } from './mockRoles.ts';
 import {
   NOTIFY_DEFAULT_MS,
   type ConfirmOptions,
@@ -196,6 +197,8 @@ setMock((name, payload) => {
     const ask = payload as { name: string; payload: Record<string, unknown> | null };
     if (ask.name === 'doctor') return { ok: true, value: { ...MOCK_DOCTOR, generatedAt: Date.now() } };
     if (ask.name === 'sessions') return { ok: true, value: mockSessions() };
+    const role = mockRoles(ask.name, ask.payload);
+    if (role !== undefined) return role;
     return mockConfig(ask.name, ask.payload);
   }
   if (name === 'characters:list') return { ok: true, value: { characters: mockCharacters, max: 3 } };
@@ -398,7 +401,10 @@ const GROUPS: { title: string; actions: Action[] }[] = [
         label: 'Control Plane',
         icon: ShieldCheck,
         run: () =>
-          show('controlPlane:panel', { sections: ['doctor', 'players', 'config'], viewer: 'Preview' }),
+          show('controlPlane:panel', {
+            sections: ['doctor', 'players', 'roles', 'config'],
+            viewer: 'Preview',
+          }),
       },
     ],
   },
