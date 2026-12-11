@@ -6,6 +6,8 @@ export interface OpenView {
   def: Pick<ViewDefinition, 'id' | 'focus' | 'keepGameInput' | 'layer' | 'closable'>;
   /** The resource that asked for it; its views close when it stops. */
   opener: string;
+  /** Still shown, but not taking focus (a menu's look-around). */
+  suspended?: boolean;
 }
 
 export interface FocusState {
@@ -24,7 +26,7 @@ export function ordered(views: readonly OpenView[]): OpenView[] {
 
 /** Game input is kept only if every focusing view asks for it, so one modal never leaks input. */
 export function focusOf(views: readonly OpenView[]): FocusState {
-  const focused = views.filter((v) => focusing(v.def.focus));
+  const focused = views.filter((v) => focusing(v.def.focus) && !v.suspended);
   const cursor = focused.length > 0;
   return {
     cursor,

@@ -12,6 +12,7 @@ import {
 } from '../hud/hud.ts';
 import { input } from '../input/input.ts';
 import { listMenu } from '../list/list.ts';
+import { menuClose, menuIsOpen, menuRemove, menuShow, menuUpdate } from '../menu/menu.ts';
 import { push } from '../nui/bridge.ts';
 import { releaseFocus } from '../nui/focus.ts';
 import { notify, notifyClear, notifyRemove } from '../notify/notify.ts';
@@ -63,6 +64,11 @@ const api: WithResource<UiClientExports> = {
   infoIsOpen: () => infoIsOpen(),
   input: (resource, options) => input(options, resource),
   listMenu: (resource, menus) => listMenu(menus, resource),
+  menuShow: (resource, tree, onEvent) => menuShow(tree, onEvent, resource),
+  menuUpdate: (resource, menu, item) => menuUpdate(menu, item, resource),
+  menuRemove: (resource, menu, itemId) => menuRemove(menu, itemId, resource),
+  menuClose: (resource) => menuClose(resource),
+  menuIsOpen: () => menuIsOpen(),
   progress: (resource, options, callbacks) => progress(options, resource, callbacks),
   progressCancel: (_resource, force) => progressCancel(force === true),
   progressFail: () => progressFail(),

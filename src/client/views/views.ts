@@ -38,6 +38,17 @@ export function closeView(key: number, value?: unknown): void {
   entry!.settle(value);
 }
 
+/** Keeps a view shown but hands focus back to the game (or takes it again). */
+export function setSuspended(key: number, suspended: boolean): void {
+  const entry = views.find((v) => v.key === key);
+  if (!entry || Boolean(entry.suspended) === suspended) return;
+  entry.suspended = suspended;
+  push('views:suspend', { key, suspended });
+  refocus();
+}
+
+export const isSuspended = (key: number): boolean => Boolean(views.find((v) => v.key === key)?.suspended);
+
 export const closeAll = (which: readonly OpenView[] = views): void => {
   for (const view of [...which]) closeView(view.key);
 };

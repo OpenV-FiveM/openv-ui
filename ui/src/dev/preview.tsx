@@ -3,6 +3,7 @@ import {
   type ConfirmOptions,
   type InputOptions,
   type ListMenus,
+  type MenuTree,
   type NotifyOptions,
 } from '@openv/contracts';
 import { useEffect, useState } from 'react';
@@ -25,7 +26,7 @@ function notify({ id, duration, ...rest }: NotifyOptions): void {
   });
 }
 
-function show(viewId: 'ui:confirm' | 'ui:input' | 'ui:list', props: unknown): void {
+function show(viewId: 'ui:confirm' | 'ui:input' | 'ui:list' | 'ui:menu', props: unknown): void {
   const key = nextKey++;
   open.push(key);
   deliver({ type: 'views:open', payload: { key, viewId, props: props as never, keyboard: true } });
@@ -48,6 +49,68 @@ const GIVE_CASH: InputOptions = {
       ],
     },
     { id: 'note', type: 'multiline', label: 'Note', placeholder: 'Optional' },
+  ],
+};
+
+const SETTINGS: MenuTree = {
+  root: 'root',
+  canLoseFocus: true,
+  menus: [
+    {
+      id: 'root',
+      label: 'Vehicle settings',
+      items: [
+        { type: 'text', id: 'root-item0', text: 'Paint', style: ['heading'] },
+        { type: 'colorPicker', id: 'root-item1', value: { r: 47, g: 212, b: 193 } },
+        {
+          type: 'colorList',
+          id: 'root-item2',
+          label: 'Pearlescent',
+          value: 1,
+          colors: [
+            { label: 'White', hex: '#f1f3f5' },
+            { label: 'Black', hex: '#0d0f12' },
+            { label: 'Red', hex: '#d93b3b' },
+            { label: 'Blue', hex: '#3b6fd9' },
+          ],
+        },
+        { type: 'slider', id: 'root-item3', label: 'Window tint', min: 0, max: 100, step: 5, value: 40 },
+        {
+          type: 'ticker',
+          id: 'root-item4',
+          label: 'Wheels',
+          min: 0,
+          max: 3,
+          value: 0,
+          choices: ['Stock', 'Sport', 'Muscle', 'Offroad'],
+        },
+        { type: 'checkbox', id: 'root-item5', label: 'Neon lights', checked: true },
+        {
+          type: 'select',
+          id: 'root-item6',
+          label: 'Plate style',
+          value: 'blue',
+          options: [
+            { value: 'blue', label: 'Blue on white' },
+            { value: 'yellow', label: 'Yellow on black' },
+          ],
+        },
+        { type: 'input', id: 'root-item7', label: 'Plate text', maxLength: 8, value: 'OPENV' },
+        { type: 'number', id: 'root-item8', label: 'Livery', min: 0, max: 10, value: 2 },
+        { type: 'submenu', id: 'root-item9', label: 'Extras', menu: 'extras' },
+        { type: 'advanced', id: 'root-item10', label: 'Repair', secondary: '$250' },
+        { type: 'button', id: 'root-item11', label: 'Save', tone: 'success' },
+        { type: 'button', id: 'root-item12', label: 'Reset', tone: 'danger', disabled: true },
+      ],
+    },
+    {
+      id: 'extras',
+      label: 'Extras',
+      items: [
+        { type: 'checkbox', id: 'extras-item0', label: 'Roof rack', checked: false },
+        { type: 'back', id: 'extras-item1', label: 'Back' },
+      ],
+    },
   ],
 };
 
@@ -95,6 +158,7 @@ setMock((name, payload) => {
   }
   if (name === 'views:close') close((payload as { key: number }).key);
   if (name === 'views:escape' && open.length) close(open[open.length - 1]!);
+  if (name.startsWith('menu:')) console.info(`[preview] ${name}`, payload);
   return null;
 });
 
@@ -186,6 +250,7 @@ function Toolbar() {
       <Button onClick={() => deliver({ type: 'info:close', payload: {} })}>close info</Button>
       <Button onClick={() => show('ui:input', GIVE_CASH)}>input</Button>
       <Button onClick={() => show('ui:list', VENDING)}>list</Button>
+      <Button onClick={() => show('ui:menu', SETTINGS)}>menu</Button>
       <Button
         variant="primary"
         onClick={() =>

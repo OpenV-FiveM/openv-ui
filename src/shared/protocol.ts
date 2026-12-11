@@ -2,6 +2,8 @@ import type {
   ConfirmOptions,
   InputOptions,
   ListMenus,
+  MenuItem,
+  MenuTree,
   NotifyIcon,
   NotifyType,
   ProgressResult,
@@ -32,6 +34,8 @@ export interface ViewProps {
   'ui:confirm': ConfirmOptions;
   'ui:input': InputOptions;
   'ui:list': ListMenus;
+  /** `lookKey`: the player's key for the look-around bind. */
+  'ui:menu': MenuTree & { lookKey?: string };
 }
 export type ViewId = keyof ViewProps;
 
@@ -47,6 +51,9 @@ export interface UiPushes {
   'action:hide': Empty;
   'info:show': { title: string; description?: string };
   'info:close': Empty;
+  'views:suspend': { key: number; suspended: boolean };
+  'menu:update': { key: number; menu: string; item: MenuItem };
+  'menu:remove': { key: number; menu: string; item: string };
   'ui:reset': Empty;
 }
 
@@ -55,6 +62,12 @@ export interface UiRequests {
   'ui:ready': { input: { userAgent: string }; output: null };
   /** A view answered (confirm: `{ accepted }`, input: `{ values }`, list: `{ value }`); the view closes. */
   'views:answer': { input: { key: number; value: unknown }; output: null };
+  /** A menu item changed or was pressed; the client checks the value against the item. */
+  'menu:select': { input: { key: number; menu: string; item: string; value: unknown }; output: null };
+  /** The page entered a submenu (or went back to one). */
+  'menu:open': { input: { key: number; menu: string; back: boolean }; output: null };
+  /** Shift in a menu that allows looking around. */
+  'menu:look': { input: { key: number }; output: null };
   /** The view closed without an answer (a Cancel button). */
   'views:close': { input: { key: number }; output: null };
   /** Escape was pressed in the page; the client closes the top closable view. */

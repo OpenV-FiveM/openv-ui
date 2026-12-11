@@ -1,10 +1,11 @@
-import type { ConfirmOptions, InputOptions, ListMenus } from '@openv/contracts';
+import type { ConfirmOptions, InputOptions, ListMenus, MenuTree } from '@openv/contracts';
 import { useEffect, useState } from 'react';
 import type { UiPushes } from '../../src/shared/protocol.ts';
 import { Confirm } from './confirm/Confirm.tsx';
 import { Hud } from './hud/Hud.tsx';
 import { InputDialog } from './input/InputDialog.tsx';
 import { ListMenu } from './list/ListMenu.tsx';
+import { Menu } from './menu/Menu.tsx';
 import { Notifications } from './notify/Notifications.tsx';
 import { Progress } from './progress/Progress.tsx';
 import { onPush, request } from './nui.ts';
@@ -65,6 +66,10 @@ export function App() {
           case 'ui:list':
             return (
               <ListMenu key={view.key} menus={view.props as ListMenus} choose={(value) => reply({ value })} />
+            );
+          case 'ui:menu':
+            return (
+              <Menu key={view.key} viewKey={view.key} tree={view.props as MenuTree & { lookKey?: string }} />
             );
           default:
             return null;

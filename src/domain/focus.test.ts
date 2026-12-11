@@ -41,3 +41,16 @@ describe('focus stack', () => {
     expect(openedBy(views, 'openv-a').map((v) => v.key)).toEqual([2, 3]);
   });
 });
+
+describe('suspended views', () => {
+  it('take no focus while suspended', () => {
+    const menu: OpenView = {
+      key: 1,
+      opener: 'x',
+      suspended: true,
+      def: { id: 'ui:menu', focus: 'cursor+keyboard', keepGameInput: false, layer: 'panel', closable: true },
+    };
+    expect(focusOf([menu]).cursor).toBe(false);
+    expect(focusOf([{ ...menu, suspended: false }]).cursor).toBe(true);
+  });
+});
