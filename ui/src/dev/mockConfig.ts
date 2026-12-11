@@ -50,6 +50,33 @@ const store = new Map<string, Version[]>([
     ],
   ],
   ['economy.taxRules/income', []],
+  [
+    'spatial.zones/legion',
+    [
+      {
+        version: 1,
+        status: 'published',
+        value: {
+          label: 'Legion Square',
+          shape: {
+            type: 'box',
+            center: { x: 195, y: -933, z: 30 },
+            length: 80,
+            width: 60,
+            heading: 50,
+            minZ: 20,
+            maxZ: 60,
+          },
+          bucket: 0,
+          enabled: true,
+        },
+        author: 'account:1',
+        reason: 'First zone',
+        createdAt: Date.now() - 24 * HOUR,
+        publishedAt: Date.now() - 24 * HOUR,
+      },
+    ],
+  ],
 ]);
 const DEFAULTS: Record<string, unknown> = {
   'characters.rules/default': { maxCharacters: 3, deleteEnabled: true },
@@ -96,6 +123,20 @@ function publish(key: string, value: unknown, reason: string) {
 
 const NAMESPACES = [
   {
+    namespace: 'spatial.zones',
+    info: { group: 'World', label: 'Zones', description: 'Areas of the map other systems react to.' },
+    jsonSchema: {
+      type: 'object',
+      properties: {
+        label: { type: 'string', maxLength: 64 },
+        shape: {},
+        bucket: { anyOf: [{ type: 'integer', minimum: 0 }, { type: 'null' }] },
+        enabled: { type: 'boolean' },
+      },
+      required: ['label', 'shape', 'bucket', 'enabled'],
+    },
+  },
+  {
     namespace: 'economy.taxRules',
     info: {
       group: 'Economy',
@@ -122,6 +163,15 @@ const NAMESPACES = [
   },
 ];
 
+// The game client puts a new shape at the player's feet; the preview uses Legion Square.
+const AT = { x: 195, y: -933, z: 30 };
+const BUILDER_SHAPES: Record<string, unknown> = {
+  box: { type: 'box', center: AT, length: 10, width: 10, heading: 0, minZ: 29, maxZ: 33 },
+  sphere: { type: 'sphere', center: AT, radius: 5 },
+  cylinder: { type: 'cylinder', center: { x: AT.x, y: AT.y }, radius: 5, minZ: 29, maxZ: 33 },
+  poly: { type: 'poly', points: [] },
+};
+
 const keysOf = (namespace: string) =>
   [...new Set([...store.keys(), ...Object.keys(DEFAULTS)])]
     .filter((id) => id.startsWith(`${namespace}/`))
@@ -131,6 +181,8 @@ const keysOf = (namespace: string) =>
 export function mockConfig(name: string, payload: Record<string, unknown> | null): unknown {
   const key = `${String(payload?.['namespace'] ?? '')}/${String(payload?.['key'] ?? '')}`;
   const now = live(key)?.value ?? DEFAULTS[key] ?? null;
+  if (name.startsWith('builder'))
+    return name === 'builderConvert' ? (BUILDER_SHAPES[String(payload?.['type'])] ?? null) : true;
   switch (name) {
     case 'configNamespaces':
       return {

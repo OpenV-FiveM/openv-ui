@@ -60,7 +60,7 @@
 }
 .ov-button--danger {
   background: var(--ov-danger-surface);
-  border-color: rgba(255, 100, 97, 0.35);
+  border-color: var(--ov-danger-line);
   color: var(--ov-danger);
 }
 .ov-button:disabled,

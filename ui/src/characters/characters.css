@@ -5,7 +5,7 @@
   flex-direction: column;
   gap: var(--ov-space-6);
   padding: 4.5rem 5rem 3.5rem;
-  background: radial-gradient(ellipse at 40% 20%, #2a2f37 0%, #181b20 55%, #111317 100%);
+  background: var(--ov-scene);
   animation: ov-fade-in var(--ov-slow) var(--ov-ease) both;
 }
 .ov-chars__title {
@@ -35,7 +35,7 @@
   max-width: 26rem;
   height: 32.5rem;
   padding: var(--ov-space-5) var(--ov-space-5) var(--ov-space-5);
-  background: linear-gradient(180deg, #1d2127 0%, #15181c 100%);
+  background: var(--ov-card);
   border: var(--ov-hairline) solid var(--ov-line);
   color: var(--ov-text);
   font: inherit;
@@ -62,7 +62,7 @@
   position: absolute;
   top: 4.5rem;
   left: 50%;
-  color: #3a4048;
+  color: var(--ov-scene-mark);
   transform: translateX(-50%);
 }
 .ov-card__state {
@@ -104,7 +104,7 @@
   gap: var(--ov-space-2);
   width: 25rem;
   padding: var(--ov-space-5);
-  background: #121417;
+  background: var(--ov-panel);
   border: var(--ov-hairline) solid var(--ov-line);
 }
 .ov-chars__side-label {
@@ -145,7 +145,7 @@
   align-items: center;
   gap: var(--ov-space-3);
   padding: var(--ov-space-3) var(--ov-space-4);
-  background: #121417;
+  background: var(--ov-panel);
   border-left: var(--ov-stripe) solid var(--ov-warn);
   font-size: var(--ov-text-md);
 }

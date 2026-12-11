@@ -28,8 +28,10 @@ import {
   PanelTopClose,
   Pin,
   PinOff,
+  Moon,
   Settings,
   ShieldCheck,
+  Sun,
   TextCursorInput,
   TriangleAlert,
   Users,
@@ -409,6 +411,12 @@ function Toolbar() {
   const [backdrop, setBackdrop] = useState(() => localStorage.getItem('ov-backdrop') ?? '');
   const [hidden, setHidden] = useState(() => localStorage.getItem('ov-dev-hidden') === '1');
   const [last, setLast] = useState<string | null>(null);
+  const [theme, setTheme] = useState(() => localStorage.getItem('ov-theme') ?? 'dark');
+  useEffect(() => {
+    localStorage.setItem('ov-theme', theme);
+    const root = document.getElementById('root');
+    if (root) root.dataset['theme'] = theme;
+  }, [theme]);
 
   useEffect(() => {
     const load = async () => {
@@ -485,6 +493,10 @@ function Toolbar() {
             ))}
           </select>
         </label>
+        <Button onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
+          {theme === 'light' ? <Moon size="1rem" /> : <Sun size="1rem" />}
+          {theme === 'light' ? 'Dark mode' : 'Light mode'}
+        </Button>
         <Button
           onClick={() => {
             setLast(null);

@@ -17,7 +17,8 @@
   align-items: center;
   gap: var(--ov-space-2);
   font-size: var(--ov-text-xl);
-  text-shadow: 0 0.0625rem 0.5rem rgba(0, 0, 0, 0.45);
+  color: var(--ov-world-text);
+  text-shadow: 0 0.0625rem 0.5rem var(--ov-world-shadow);
 }
 .ov-menu__items {
   display: flex;
@@ -51,7 +52,7 @@ button.ov-row:hover {
   color: var(--ov-inverse-text);
 }
 button.ov-row:hover .ov-row__secondary {
-  color: rgba(13, 15, 18, 0.7);
+  color: var(--ov-inverse-muted);
 }
 .ov-row--success {
   border-left: var(--ov-stripe) solid var(--ov-success);

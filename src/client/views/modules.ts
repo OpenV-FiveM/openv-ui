@@ -1,7 +1,7 @@
 import * as contracts from '@openv/contracts';
 import { UI_RESOURCE, type ViewDefinition } from '@openv/contracts';
 import { onRequest, push } from '../nui/bridge.ts';
-import { closeView, openView } from './views.ts';
+import { closeView, openView, setSuspended } from './views.ts';
 
 // Module views (docs/03 §A.2): declared in contracts by the resource that owns them, rendered from its
 // `ui/views.tsx` (compiled into this page), and talking only to that resource.
@@ -64,6 +64,10 @@ export function viewPush(resource: string, key: number, type: unknown, payload: 
   if (open.get(Number(key))?.opener !== resource) return false;
   push('view:message', { key: Number(key), type: String(type), payload });
   return true;
+}
+
+export function viewSuspend(resource: string, key: number, suspended: unknown): void {
+  if (open.get(Number(key))?.opener === resource) setSuspended(Number(key), suspended === true);
 }
 
 export function viewClose(resource: string, key: number): void {
