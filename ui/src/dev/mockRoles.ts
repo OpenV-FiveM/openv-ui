@@ -17,6 +17,92 @@ interface Override {
   grantedBy: string;
   reason: string;
 }
+const DAY = 86_400_000;
+const CHARACTERS: Record<number, unknown[]> = {
+  11: [
+    {
+      id: 1,
+      stateId: 1042,
+      firstName: 'Marcus',
+      lastName: 'Reid',
+      dob: '1991-04-12',
+      gender: 'male',
+      lastPlayedAt: Date.now(),
+      deletedAt: null,
+    },
+  ],
+  13: [
+    {
+      id: 4,
+      stateId: 1187,
+      firstName: 'Elena',
+      lastName: 'Voss',
+      dob: '1996-09-03',
+      gender: 'female',
+      lastPlayedAt: Date.now(),
+      deletedAt: null,
+    },
+    {
+      id: 5,
+      stateId: 1203,
+      firstName: 'Jack',
+      lastName: 'Harlow',
+      dob: '1988-01-22',
+      gender: 'male',
+      lastPlayedAt: Date.now() - 3 * DAY,
+      deletedAt: null,
+    },
+    {
+      id: 6,
+      stateId: 1210,
+      firstName: 'Rosa',
+      lastName: 'Diaz',
+      dob: '1999-06-30',
+      gender: 'female',
+      lastPlayedAt: Date.now() - 20 * DAY,
+      deletedAt: Date.now() - 9 * DAY,
+    },
+  ],
+};
+const MIN = 60_000;
+const activityOf = (accountId: number) => {
+  const at = Date.now();
+  const rows: [string, string, number, string | null, Record<string, unknown> | null][] = [
+    ['characters:spawned', 'world_activity', 38, `character:4`, { stateId: 1187, point: 'lsia' }],
+    [
+      'rbac:granted',
+      'config_audit',
+      52,
+      'account:11',
+      {
+        pattern: 'system.diagnostics.doctor.read',
+        effect: 'allow',
+        reason: 'Helping with tonight’s restart',
+      },
+    ],
+    ['rpc:rejected', 'security_telemetry', 55, `account:${accountId}`, { failure: 'rate_limited' }],
+    ['session:started', 'world_activity', 61, `account:${accountId}`, { name: NAMES[accountId] ?? 'Player' }],
+    ['session:ended', 'world_activity', 26 * 60, `account:${accountId}`, { reason: 'dropped' }],
+    [
+      'characters:created',
+      'world_activity',
+      27 * 60,
+      `account:${accountId}`,
+      { stateId: 1203, name: 'Jack Harlow' },
+    ],
+    ['rbac:roleAssigned', 'config_audit', 28 * 60, 'account:11', { role: 'moderator' }],
+  ];
+  return rows.map(([name, stream, ago, actor, data], i) => ({
+    id: 900 - i,
+    stream,
+    name,
+    correlationId: `01KC0Q4M3V7X8Y9Z0A1B2C3F${i}0`,
+    actor,
+    subject: `account:${accountId}`,
+    data: data ? JSON.stringify(data) : null,
+    at: at - ago * MIN,
+  }));
+};
 const NAMES: Record<number, string> = { 11: 'Preview', 13: 'Nova', 14: 'Kestrel' };
 const accounts = new Map<number, { roles: string[]; overrides: Override[] }>([
   [11, { roles: ['owner'], overrides: [] }],
@@ -50,6 +136,12 @@ const entry = (id: number) => {
 export function mockRoles(name: string, payload: Record<string, unknown> | null): unknown {
   const p = payload ?? {};
   if (name === 'roles') return { ok: true, value: ROLES };
+  if (name === 'activity') {
+    const stream = p.stream as string | null;
+    const events = activityOf(Number(p.accountId)).filter((e) => !stream || e.stream === stream);
+    return { ok: true, value: { events, more: false } };
+  }
+  if (name === 'characters') return { ok: true, value: CHARACTERS[Number(p.accountId)] ?? [] };
   if (name === 'access') {
     const id = accountOf(String(p.target));
     if (id === null || id > 99) return { ok: false, reason: 'unknown_account' };

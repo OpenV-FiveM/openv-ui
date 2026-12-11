@@ -96,6 +96,19 @@ const DEFAULTS: Record<string, unknown> = {
     enabled: true,
   },
   'characters.rules/default': { maxCharacters: 3, deleteEnabled: true },
+  'rbac.roles/moderator': { label: 'Moderator', parent: null, enabled: true, grants: [] },
+  'rbac.roles/admin': {
+    label: 'Admin',
+    parent: 'moderator',
+    enabled: true,
+    grants: [{ pattern: 'system.rbac.grants.manage', effect: 'allow' }],
+  },
+  'rbac.roles/owner': {
+    label: 'Owner',
+    parent: 'admin',
+    enabled: true,
+    grants: [{ pattern: '*', effect: 'allow' }],
+  },
   'economy.taxRules/income': { enabled: false, rate: 5, category: 'salary', exempt: [], cap: 5000 },
 };
 
@@ -138,6 +151,35 @@ function publish(key: string, value: unknown, reason: string) {
 }
 
 const NAMESPACES = [
+  {
+    namespace: 'rbac.roles',
+    info: {
+      group: 'Permissions',
+      label: 'Roles',
+      description: 'What each staff role may do, and which role it builds on.',
+    },
+    jsonSchema: {
+      type: 'object',
+      properties: {
+        label: { type: 'string', minLength: 1, maxLength: 64 },
+        parent: { anyOf: [{ type: 'string', pattern: '^[a-z][a-z0-9_]{0,31}$' }, { type: 'null' }] },
+        enabled: { type: 'boolean' },
+        grants: {
+          type: 'array',
+          maxItems: 200,
+          items: {
+            type: 'object',
+            properties: {
+              pattern: { type: 'string' },
+              effect: { type: 'string', enum: ['allow', 'deny'] },
+            },
+            required: ['pattern', 'effect'],
+          },
+        },
+      },
+      required: ['label', 'parent', 'enabled', 'grants'],
+    },
+  },
   {
     namespace: 'characters.spawnPoints',
     info: {
