@@ -198,6 +198,7 @@ setMock((name, payload) => {
     const ask = payload as { name: string; payload: Record<string, unknown> | null };
     if (ask.name === 'doctor') return { ok: true, value: { ...MOCK_DOCTOR, generatedAt: Date.now() } };
     if (ask.name === 'sessions') return { ok: true, value: mockSessions() };
+    if (ask.name === 'realtimeTicket') return { ok: false, reason: 'off' };
     const money = mockMoney(ask.name, ask.payload);
     if (money !== undefined) return money;
     const role = mockRoles(ask.name, ask.payload);
