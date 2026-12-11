@@ -195,6 +195,7 @@ setMock((name, payload) => {
   if (name === 'view:request') {
     const ask = payload as { name: string; payload: Record<string, unknown> | null };
     if (ask.name === 'doctor') return { ok: true, value: { ...MOCK_DOCTOR, generatedAt: Date.now() } };
+    if (ask.name === 'sessions') return { ok: true, value: mockSessions() };
     return mockConfig(ask.name, ask.payload);
   }
   if (name === 'characters:list') return { ok: true, value: { characters: mockCharacters, max: 3 } };
@@ -396,7 +397,8 @@ const GROUPS: { title: string; actions: Action[] }[] = [
       {
         label: 'Control Plane',
         icon: ShieldCheck,
-        run: () => show('controlPlane:panel', { sections: ['doctor', 'config'], viewer: 'Preview' }),
+        run: () =>
+          show('controlPlane:panel', { sections: ['doctor', 'players', 'config'], viewer: 'Preview' }),
       },
     ],
   },
@@ -405,6 +407,34 @@ const GROUPS: { title: string; actions: Action[] }[] = [
 function labelOfType(type: string): string {
   return type[0]!.toUpperCase() + type.slice(1);
 }
+
+const MINUTE = 60_000;
+const mockSessions = () =>
+  [
+    {
+      source: 1,
+      name: 'Preview',
+      state: 'active',
+      ago: 95,
+      character: { id: 1, stateId: 1042, name: 'Marcus Reid' },
+    },
+    {
+      source: 3,
+      name: 'Nova',
+      state: 'active',
+      ago: 41,
+      character: { id: 4, stateId: 1187, name: 'Elena Voss' },
+    },
+    { source: 4, name: 'Kestrel', state: 'selecting', ago: 2, character: null },
+    { source: 7, name: 'Driftwood', state: 'connecting', ago: 0, character: null },
+  ].map(({ ago, ...r }, i) =>
+    Object.assign(r, {
+      sessionId: `01KC0Q4M3V7X8Y9Z0A1B2C3D4${i}`,
+      accountId: r.source + 10,
+      startedAt: Date.now() - ago * MINUTE,
+      correlationId: `01KC0Q4M3V7X8Y9Z0A1B2C3E5${i}`,
+    }),
+  );
 
 function Toolbar() {
   const [backdrops, setBackdrops] = useState<string[]>([]);
