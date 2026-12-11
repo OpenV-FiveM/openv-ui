@@ -1,4 +1,11 @@
-import type { ConfirmOptions, NotifyIcon, NotifyType, ProgressResult } from '@openv/contracts';
+import type {
+  ConfirmOptions,
+  InputOptions,
+  ListMenus,
+  NotifyIcon,
+  NotifyType,
+  ProgressResult,
+} from '@openv/contracts';
 
 /**
  * The game client and the page talk over two channels (pattern: Framework-V `fv-ui/src/shared/protocol.ts`):
@@ -22,6 +29,8 @@ export interface ShownNotification {
 /** Props per view id, for views openv-ui renders itself. */
 export interface ViewProps {
   'ui:confirm': ConfirmOptions;
+  'ui:input': InputOptions;
+  'ui:list': ListMenus;
 }
 export type ViewId = keyof ViewProps;
 
@@ -39,8 +48,10 @@ export interface UiPushes {
 export interface UiRequests {
   /** The page loaded and listens; it reports its browser so the Chromium version can be recorded. */
   'ui:ready': { input: { userAgent: string }; output: null };
-  /** A view answered (confirm: `{ accepted }`); the view closes. */
+  /** A view answered (confirm: `{ accepted }`, input: `{ values }`, list: `{ value }`); the view closes. */
   'views:answer': { input: { key: number; value: unknown }; output: null };
+  /** The view closed without an answer (a Cancel button). */
+  'views:close': { input: { key: number }; output: null };
   /** Escape was pressed in the page; the client closes the top closable view. */
   'views:escape': { input: Empty; output: null };
 }

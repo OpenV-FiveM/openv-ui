@@ -1,7 +1,9 @@
-import type { ConfirmOptions } from '@openv/contracts';
+import type { ConfirmOptions, InputOptions, ListMenus } from '@openv/contracts';
 import { useEffect, useState } from 'react';
 import type { UiPushes } from '../../src/shared/protocol.ts';
 import { Confirm } from './confirm/Confirm.tsx';
+import { InputDialog } from './input/InputDialog.tsx';
+import { ListMenu } from './list/ListMenu.tsx';
 import { Notifications } from './notify/Notifications.tsx';
 import { Progress } from './progress/Progress.tsx';
 import { onPush, request } from './nui.ts';
@@ -38,15 +40,34 @@ export function App() {
     <>
       <Notifications />
       <Progress />
-      {views.map((view) =>
-        view.viewId === 'ui:confirm' ? (
-          <Confirm
-            key={view.key}
-            options={view.props as ConfirmOptions}
-            answer={(accepted) => void request('views:answer', { key: view.key, value: { accepted } })}
-          />
-        ) : null,
-      )}
+      {views.map((view) => {
+        const reply = (value: unknown) => void request('views:answer', { key: view.key, value });
+        switch (view.viewId) {
+          case 'ui:confirm':
+            return (
+              <Confirm
+                key={view.key}
+                options={view.props as ConfirmOptions}
+                answer={(accepted) => reply({ accepted })}
+              />
+            );
+          case 'ui:input':
+            return (
+              <InputDialog
+                key={view.key}
+                options={view.props as InputOptions}
+                answer={(values) => reply({ values })}
+                cancel={() => void request('views:close', { key: view.key })}
+              />
+            );
+          case 'ui:list':
+            return (
+              <ListMenu key={view.key} menus={view.props as ListMenus} choose={(value) => reply({ value })} />
+            );
+          default:
+            return null;
+        }
+      })}
     </>
   );
 }

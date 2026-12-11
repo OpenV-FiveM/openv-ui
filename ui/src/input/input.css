@@ -1,0 +1,107 @@
+.ov-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ov-space-4);
+  width: 32rem;
+  padding: var(--ov-space-6);
+  animation: ov-rise-in var(--ov-slow) var(--ov-ease) both;
+}
+.ov-input__title {
+  font-size: var(--ov-text-xl);
+}
+.ov-input__label {
+  margin-top: calc(-1 * var(--ov-space-2));
+  color: var(--ov-text-muted);
+  font-size: var(--ov-text-md);
+}
+.ov-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ov-space-1);
+}
+.ov-field__label {
+  color: var(--ov-text-muted);
+  font-size: var(--ov-text-sm);
+}
+.ov-field__error {
+  color: var(--ov-danger);
+  font-size: var(--ov-text-xs);
+}
+.ov-control {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--ov-space-2) var(--ov-space-3);
+  background: var(--ov-surface-2);
+  border: var(--ov-hairline) solid var(--ov-line);
+  border-radius: var(--ov-radius);
+  color: var(--ov-text);
+  font: inherit;
+  font-size: var(--ov-text-md);
+  text-align: left;
+  outline: none;
+  user-select: text;
+}
+.ov-control:focus,
+.ov-control--open {
+  border-color: var(--ov-line-strong);
+}
+.ov-control:disabled {
+  color: var(--ov-text-faint);
+}
+.ov-control--invalid {
+  border-color: var(--ov-danger);
+}
+textarea.ov-control {
+  min-height: 6rem;
+  resize: none;
+}
+.ov-select {
+  position: relative;
+}
+.ov-select__value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.ov-select__placeholder {
+  color: var(--ov-text-faint);
+}
+.ov-select__list {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 14rem;
+  overflow-y: auto;
+  background: var(--ov-surface-2);
+  border: var(--ov-hairline) solid var(--ov-line-strong);
+  border-top: none;
+}
+.ov-select__option {
+  display: block;
+  width: 100%;
+  padding: var(--ov-space-2) var(--ov-space-3);
+  background: none;
+  border: none;
+  color: var(--ov-text);
+  font: inherit;
+  font-size: var(--ov-text-md);
+  text-align: left;
+  cursor: pointer;
+}
+.ov-select__option:hover,
+.ov-select__option--active {
+  background: var(--ov-inverse);
+  color: var(--ov-inverse-text);
+}
+.ov-input__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ov-space-2);
+  margin-top: var(--ov-space-2);
+}
+.ov-input__keys {
+  align-self: flex-end;
+}

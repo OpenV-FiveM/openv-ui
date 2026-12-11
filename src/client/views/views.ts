@@ -49,6 +49,11 @@ onRequest('views:answer', ({ key, value }) => {
   return null;
 });
 
+onRequest('views:close', ({ key }) => {
+  closeView(Number(key));
+  return null;
+});
+
 onRequest('views:escape', () => {
   const target = escapeTarget(views);
   if (target) closeView(target.key);

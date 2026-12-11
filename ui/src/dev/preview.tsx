@@ -1,4 +1,10 @@
-import { NOTIFY_DEFAULT_MS, type ConfirmOptions, type NotifyOptions } from '@openv/contracts';
+import {
+  NOTIFY_DEFAULT_MS,
+  type ConfirmOptions,
+  type InputOptions,
+  type ListMenus,
+  type NotifyOptions,
+} from '@openv/contracts';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Button } from '../kit/Button.tsx';
@@ -19,11 +25,44 @@ function notify({ id, duration, ...rest }: NotifyOptions): void {
   });
 }
 
-function confirm(props: ConfirmOptions): void {
+function show(viewId: 'ui:confirm' | 'ui:input' | 'ui:list', props: unknown): void {
   const key = nextKey++;
   open.push(key);
-  deliver({ type: 'views:open', payload: { key, viewId: 'ui:confirm', props, keyboard: true } });
+  deliver({ type: 'views:open', payload: { key, viewId, props: props as never, keyboard: true } });
 }
+const confirm = (props: ConfirmOptions) => show('ui:confirm', props);
+
+const GIVE_CASH: InputOptions = {
+  title: 'Give cash',
+  label: 'Amount to give',
+  fields: [
+    { id: 'target', type: 'number', label: 'Target', value: 1042, disabled: true },
+    { id: 'amount', type: 'number', label: 'Amount', min: 1, max: 9_999_999, required: true },
+    {
+      id: 'reason',
+      type: 'select',
+      label: 'Reason',
+      options: [
+        { value: 'gift', label: 'Gift' },
+        { value: 'debt', label: 'Paying a debt' },
+      ],
+    },
+    { id: 'note', type: 'multiline', label: 'Note', placeholder: 'Optional' },
+  ],
+};
+
+const VENDING: ListMenus = {
+  main: {
+    label: 'Vending machine',
+    items: [
+      { label: 'Buy drink', description: '$2.00', icon: 'drop', value: 'drink' },
+      { label: 'Buy snack', description: '$3.00', icon: 'food', value: 'snack' },
+      { label: 'More', submenu: 'more', icon: 'info' },
+      { label: 'Out of order', disabled: true, icon: 'alert' },
+    ],
+  },
+  more: { label: 'More', items: [{ label: 'Report broken', icon: 'alert', value: 'report' }] },
+};
 
 let progressKey = 0;
 let progressTimer = 0;
@@ -54,6 +93,7 @@ setMock((name, payload) => {
     const { key, value } = payload as { key: number; value: unknown };
     close(key, value);
   }
+  if (name === 'views:close') close((payload as { key: number }).key);
   if (name === 'views:escape' && open.length) close(open[open.length - 1]!);
   return null;
 });
@@ -119,6 +159,8 @@ function Toolbar() {
       <Button onClick={() => deliver({ type: 'notify:clear', payload: {} })}>clear</Button>
       <Button onClick={() => progress('Repairing engine', 5000)}>progress</Button>
       <Button onClick={progressCancel}>cancel</Button>
+      <Button onClick={() => show('ui:input', GIVE_CASH)}>input</Button>
+      <Button onClick={() => show('ui:list', VENDING)}>list</Button>
       <Button
         variant="primary"
         onClick={() =>

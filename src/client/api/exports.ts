@@ -1,6 +1,8 @@
 import { UI_CLIENT_EXPORTS, type UiClientExports } from '@openv/contracts';
 import { InstanceTracker } from '@openv/shared';
 import { confirm } from '../confirm/confirm.ts';
+import { input } from '../input/input.ts';
+import { listMenu } from '../list/list.ts';
 import { push } from '../nui/bridge.ts';
 import { releaseFocus } from '../nui/focus.ts';
 import { notify, notifyClear, notifyRemove } from '../notify/notify.ts';
@@ -42,6 +44,8 @@ const api: WithResource<UiClientExports> = {
   notifyRemove: (_resource, id) => notifyRemove(id),
   notifyClear: () => notifyClear(),
   confirm: (resource, options) => confirm(options, resource),
+  input: (resource, options) => input(options, resource),
+  listMenu: (resource, menus) => listMenu(menus, resource),
   progress: (resource, options, callbacks) => progress(options, resource, callbacks),
   progressCancel: (_resource, force) => progressCancel(force === true),
   progressFail: () => progressFail(),
