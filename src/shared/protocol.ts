@@ -1,7 +1,10 @@
 import type {
   ConfirmOptions,
   InputOptions,
+  CharacterSummary,
+  Gender,
   ListMenus,
+  SpawnPoint,
   MenuItem,
   MenuTree,
   NotifyIcon,
@@ -36,6 +39,7 @@ export interface ViewProps {
   'ui:list': ListMenus;
   /** `lookKey`: the player's key for the look-around bind. */
   'ui:menu': MenuTree & { lookKey?: string };
+  'ui:characters': Empty;
 }
 export type ViewId = keyof ViewProps;
 
@@ -54,8 +58,13 @@ export interface UiPushes {
   'views:suspend': { key: number; suspended: boolean };
   'menu:update': { key: number; menu: string; item: MenuItem };
   'menu:remove': { key: number; menu: string; item: string };
+  /** Seconds until the AFK kick on character selection. */
+  'characters:afk': { seconds: number };
   'ui:reset': Empty;
 }
+
+/** A character call's result: a character failure or an RPC failure (`timeout`, …) as `reason`. */
+export type Outcome<T> = { ok: true; value: T } | { ok: false; reason: string };
 
 export interface UiRequests {
   /** The page loaded and listens; it reports its browser so the Chromium version can be recorded. */
@@ -68,6 +77,15 @@ export interface UiRequests {
   'menu:open': { input: { key: number; menu: string; back: boolean }; output: null };
   /** Shift in a menu that allows looking around. */
   'menu:look': { input: { key: number }; output: null };
+  /** Character screen: each calls the character service; the server validates everything. */
+  'characters:list': { input: Empty; output: Outcome<{ characters: CharacterSummary[]; max: number }> };
+  'characters:create': {
+    input: { firstName: string; lastName: string; dob: string; gender: Gender };
+    output: Outcome<CharacterSummary>;
+  };
+  'characters:delete': { input: { id: number }; output: Outcome<null> };
+  'characters:select': { input: { id: number }; output: Outcome<SpawnPoint[]> };
+  'characters:spawn': { input: { spawnPointId: string }; output: Outcome<null> };
   /** The view closed without an answer (a Cancel button). */
   'views:close': { input: { key: number }; output: null };
   /** Escape was pressed in the page; the client closes the top closable view. */

@@ -1,6 +1,7 @@
 import type { ConfirmOptions, InputOptions, ListMenus, MenuTree } from '@openv/contracts';
 import { useEffect, useState } from 'react';
 import type { UiPushes } from '../../src/shared/protocol.ts';
+import { Characters } from './characters/Characters.tsx';
 import { Confirm } from './confirm/Confirm.tsx';
 import { Hud } from './hud/Hud.tsx';
 import { InputDialog } from './input/InputDialog.tsx';
@@ -40,6 +41,8 @@ export function App() {
 
   return (
     <>
+      {/* Full screen: under notifications and everything else. */}
+      {views.some((v) => v.viewId === 'ui:characters') && <Characters />}
       <Hud />
       <Notifications />
       <Progress />

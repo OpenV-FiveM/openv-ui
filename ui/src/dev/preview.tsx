@@ -2,7 +2,9 @@ import {
   NOTIFY_DEFAULT_MS,
   type ConfirmOptions,
   type InputOptions,
+  type CharacterSummary,
   type ListMenus,
+  type SpawnPoint,
   type MenuTree,
   type NotifyOptions,
 } from '@openv/contracts';
@@ -26,7 +28,10 @@ function notify({ id, duration, ...rest }: NotifyOptions): void {
   });
 }
 
-function show(viewId: 'ui:confirm' | 'ui:input' | 'ui:list' | 'ui:menu', props: unknown): void {
+function show(
+  viewId: 'ui:confirm' | 'ui:input' | 'ui:list' | 'ui:menu' | 'ui:characters',
+  props: unknown,
+): void {
   const key = nextKey++;
   open.push(key);
   deliver({ type: 'views:open', payload: { key, viewId, props: props as never, keyboard: true } });
@@ -159,8 +164,58 @@ setMock((name, payload) => {
   if (name === 'views:close') close((payload as { key: number }).key);
   if (name === 'views:escape' && open.length) close(open[open.length - 1]!);
   if (name.startsWith('menu:')) console.info(`[preview] ${name}`, payload);
+  if (name === 'characters:list') return { ok: true, value: { characters: mockCharacters, max: 3 } };
+  if (name === 'characters:select') return { ok: true, value: MOCK_SPAWNS };
+  if (name === 'characters:create') {
+    const c = payload as { firstName: string; lastName: string; dob: string; gender: 'male' | 'female' };
+    const created = {
+      id: mockCharacters.length + 10,
+      stateId: 1200 + mockCharacters.length,
+      ...c,
+      lastPlayedAt: null,
+    };
+    mockCharacters = [...mockCharacters, created];
+    return { ok: true, value: created };
+  }
+  if (name === 'characters:delete') {
+    mockCharacters = mockCharacters.filter((c) => c.id !== (payload as { id: number }).id);
+    return { ok: true, value: null };
+  }
+  if (name === 'characters:spawn') {
+    for (const key of [...open]) close(key);
+    return { ok: true, value: null };
+  }
   return null;
 });
+
+const DAY = 86_400_000;
+let mockCharacters: CharacterSummary[] = [
+  {
+    id: 1,
+    stateId: 1042,
+    firstName: 'Marcus',
+    lastName: 'Reid',
+    dob: '1994-03-14',
+    gender: 'male',
+    lastPlayedAt: Date.now() - 2 * DAY,
+  },
+  {
+    id: 2,
+    stateId: 1187,
+    firstName: 'Elena',
+    lastName: 'Voss',
+    dob: '1998-09-02',
+    gender: 'female',
+    lastPlayedAt: Date.now() - 6 * DAY,
+  },
+];
+const MOCK_SPAWNS: SpawnPoint[] = [
+  { id: 'last', label: 'Last Location', x: 0, y: 0, z: 0, heading: 0 },
+  { id: 'lsia', label: 'LSIA', x: 0, y: 0, z: 0, heading: 0 },
+  { id: 'alta', label: 'Alta Street', x: 0, y: 0, z: 0, heading: 0 },
+  { id: 'sandy', label: 'Sandy Shores', x: 0, y: 0, z: 0, heading: 0 },
+  { id: 'paleto', label: 'Paleto Bay', x: 0, y: 0, z: 0, heading: 0 },
+];
 
 const SAMPLES: NotifyOptions[] = [
   { type: 'success', title: 'Wage paid', message: '$250.00 into bank, after tax', icon: 'bank' },
@@ -251,6 +306,8 @@ function Toolbar() {
       <Button onClick={() => show('ui:input', GIVE_CASH)}>input</Button>
       <Button onClick={() => show('ui:list', VENDING)}>list</Button>
       <Button onClick={() => show('ui:menu', SETTINGS)}>menu</Button>
+      <Button onClick={() => show('ui:characters', {})}>characters</Button>
+      <Button onClick={() => deliver({ type: 'characters:afk', payload: { seconds: 252 } })}>afk</Button>
       <Button
         variant="primary"
         onClick={() =>
