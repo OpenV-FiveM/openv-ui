@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { UiPushes } from '../../../src/shared/protocol.ts';
 import { onPush } from '../nui.ts';
+import { Status } from './Status.tsx';
 import './hud.css';
 
 /** Sandbox's action prompt (bottom centre) and info overlay (left): shown without taking the cursor. */
@@ -26,6 +27,7 @@ export function Hud() {
 
   return (
     <>
+      <Status />
       {action && (
         <div className="ov-action ov-panel ov-display">
           {action.parts.map((part, index) =>

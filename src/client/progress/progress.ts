@@ -1,6 +1,12 @@
-import { progressOptionsSchema, type ProgressCallbacks, type ProgressResult } from '@openv/contracts';
+import {
+  progressModifierSchema,
+  progressOptionsSchema,
+  type ProgressCallbacks,
+  type ProgressResult,
+} from '@openv/contracts';
 import type { z } from 'zod/mini';
 import { push } from '../nui/bridge.ts';
+import { hudBuffApply, hudBuffRemove } from '../hud/status.ts';
 import { notify } from '../notify/notify.ts';
 
 // Sandbox's progress (sandbox-hud `client/progress.lua`); natives as in Framework-V `fv-ui/src/client/progress/service.ts`.
@@ -19,6 +25,9 @@ interface Action {
 
 let current: Action | null = null;
 let nextKey = 1;
+/** Sandbox's `_mdfr`: a duration multiplier, one at a time. */
+let modifier: { factor: number; timer: ReturnType<typeof setTimeout> } | null = null;
+const MIN_MS = 100;
 
 const DEFAULT_BONE = 60309;
 const LOAD_TRIES = 200;
@@ -149,6 +158,9 @@ export function progress(
     return Promise.resolve('fail');
   }
   const options = { canCancel: true, disarm: true, ...parsed.data };
+  // The server checks its own actions on its own clock, so the modifier never touches them.
+  if (modifier && !options.ignoreModifier && opener !== 'server')
+    options.duration = Math.max(MIN_MS, Math.round(options.duration * modifier.factor));
   const ped = PlayerPedId();
   if (current || (!options.useWhileDead && IsEntityDead(ped))) {
     notify({ type: 'error', message: 'Already Doing An Action', duration: 5000 }, 'openv-ui');
@@ -202,6 +214,30 @@ export function progressCancel(force = false): void {
 export const progressFail = (): void => end('fail');
 export const progressFinish = (): void => end('done');
 export const progressCurrent = (): string | null => current?.options.name ?? null;
+export const progressRunning = (): boolean => current !== null;
+
+/** Sandbox's `Progress:Modifier(percent, ms)`: false while one runs; shows `prog_mod` for its time. */
+export function progressModifier(percent: unknown, ms: unknown, opener: string): boolean {
+  const parsed = progressModifierSchema.safeParse({ percent, ms });
+  if (!parsed.success) {
+    console.warn(
+      `[openv-ui] ${opener}: progress modifier refused: ${parsed.error.issues[0]?.message ?? 'invalid'}`,
+    );
+    return false;
+  }
+  if (modifier) return false;
+  modifier = { factor: parsed.data.percent / 100, timer: setTimeout(progressModifierClear, parsed.data.ms) };
+  hudBuffApply({ id: 'prog_mod', value: parsed.data.ms / 1000, unique: true }, 'openv-ui');
+  return true;
+}
+
+/** Ends the modifier (its time ran out, or logout). */
+export function progressModifierClear(): void {
+  if (!modifier) return;
+  clearTimeout(modifier.timer);
+  modifier = null;
+  hudBuffRemove('prog_mod');
+}
 /** The opener stopped or the player logged out. */
 export function progressCancelFor(opener: string | null): void {
   if (current && (opener === null || current.opener === opener)) end('cancel');

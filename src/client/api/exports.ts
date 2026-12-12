@@ -19,6 +19,20 @@ import {
   infoIsOpen,
   infoShow,
 } from '../hud/hud.ts';
+import {
+  hudBuffApply,
+  hudBuffDefine,
+  hudBuffRemove,
+  hudBuffUpdate,
+  hudBusy,
+  hudIsDisabled,
+  hudIsShown,
+  hudResend,
+  hudStatusReleaseFor,
+  hudStatusRemove,
+  hudStatusSet,
+  hudStatusValue,
+} from '../hud/status.ts';
 import { input } from '../input/input.ts';
 import { listMenu } from '../list/list.ts';
 import { menuClose, menuIsOpen, menuRemove, menuShow, menuUpdate } from '../menu/menu.ts';
@@ -32,6 +46,7 @@ import {
   progressCurrent,
   progressFail,
   progressFinish,
+  progressModifier,
 } from '../progress/progress.ts';
 import { viewClose, viewOpen, viewPush, viewSuspend } from '../views/modules.ts';
 import { closeAll, closeOpenedBy } from '../views/views.ts';
@@ -48,6 +63,7 @@ function release(resource: string): void {
   closeOpenedBy(resource);
   progressCancelFor(resource);
   hudReleaseFor(resource);
+  hudStatusReleaseFor(resource);
   screenReleaseFor(resource);
 }
 
@@ -58,6 +74,7 @@ export function reset(): void {
   closeAll();
   notifyClear();
   push('ui:reset', {});
+  hudResend();
 }
 
 const api: WithResource<UiClientExports> = {
@@ -93,6 +110,17 @@ const api: WithResource<UiClientExports> = {
   screenButton: (_resource, down) => screenButton(Boolean(down)),
   screenScroll: (_resource, delta) => screenScroll(delta),
   screenClose: () => screenClose(),
+  progressModifier: (resource, percent, ms) => progressModifier(percent, ms, resource),
+  hudStatusSet: (resource, status) => hudStatusSet(status, resource),
+  hudStatusValue: (resource, name, value) => hudStatusValue(name, value, resource),
+  hudStatusRemove: (resource, name) => hudStatusRemove(name, resource),
+  hudBuffDefine: (resource, def) => hudBuffDefine(def, resource),
+  hudBuffApply: (resource, buff) => hudBuffApply(buff, resource),
+  hudBuffUpdate: (resource, id, patch) => hudBuffUpdate(id, patch, resource),
+  hudBuffRemove: (_resource, id) => hudBuffRemove(id),
+  hudBusy: (resource, reason, busy, countsWhenDead) => hudBusy(reason, busy, countsWhenDead, resource),
+  hudIsDisabled: (_resource, allowDead) => hudIsDisabled(allowDead === true),
+  hudIsShown: () => hudIsShown(),
   viewOpen: (resource, viewId, props, onRequest, onClose) =>
     viewOpen(resource, viewId, props, onRequest, onClose),
   viewPush: (resource, key, type, payload) => viewPush(resource, key, type, payload),

@@ -11,7 +11,10 @@ import {
   type NotifyOptions,
 } from '@openv/contracts';
 import {
+  Activity,
   Ban,
+  HeartCrack,
+  Sparkles,
   BellOff,
   ChevronLeft,
   ChevronRight,
@@ -46,6 +49,7 @@ import { mockConfig } from './mockConfig.ts';
 import { Button } from '../kit/Button.tsx';
 import { deliver, setMock } from '../nui.ts';
 import './preview.css';
+import type { UiPushes } from '../../../src/shared/protocol.ts';
 
 // Dev preview only: plays the game client (views, Escape, answers) so screens can be built in a browser, over one of
 // the owner's local backdrops (design/ui-backdrops, served by `pnpm ui:dev`, never bundled).
@@ -161,6 +165,34 @@ const VENDING: ListMenus = {
   },
   more: { label: 'More', items: [{ label: 'Report broken', icon: 'alert', value: 'report' }] },
 };
+
+const HUD_DEFS = {
+  prog_mod: { icon: 'coffee', color: '#D6451A', type: 'timed' },
+  heal_ticks: { icon: 'stethoscope', color: '#52984A', type: 'timed' },
+  pursuit: { icon: 'zap', color: '#F5DD42', type: 'permanent' },
+} as const;
+const HUD_STATUSES = [
+  { name: 'hunger', value: 66, max: 100, icon: 'food', color: '#F2A72E', flash: true, order: 1 },
+  { name: 'thirst', value: 8, max: 100, icon: 'drink', color: '#F2A72E', flash: true, order: 2 },
+  {
+    name: 'stress',
+    value: 12,
+    max: 100,
+    icon: 'brain',
+    color: '#A57BFF',
+    inverted: true,
+    hideZero: true,
+    order: 3,
+  },
+] as const;
+let hudShown = false;
+let hudHealth = 84;
+function hud(buffs: UiPushes['hud:state']['buffs'] = []): void {
+  deliver({ type: 'hud:state', payload: { statuses: [...HUD_STATUSES], defs: HUD_DEFS, buffs } });
+}
+function hudVitals(): void {
+  deliver({ type: 'hud:vitals', payload: { health: hudHealth, maxHealth: 100, armour: 40, dead: false } });
+}
 
 let progressKey = 0;
 let progressTimer = 0;
@@ -343,6 +375,39 @@ const GROUPS: { title: string; actions: Action[] }[] = [
     actions: [
       { label: 'Start (5 s)', icon: Loader, run: () => progress('Repairing engine', 5000) },
       { label: 'Cancel', icon: Ban, run: progressCancel },
+    ],
+  },
+  {
+    title: 'Status HUD',
+    actions: [
+      {
+        label: 'Show or hide',
+        icon: Activity,
+        run: () => {
+          hudShown = !hudShown;
+          hudVitals();
+          hud();
+          deliver({ type: 'hud:visible', payload: { visible: hudShown } });
+        },
+      },
+      {
+        label: 'Take damage',
+        icon: HeartCrack,
+        run: () => {
+          hudHealth = hudHealth <= 10 ? 84 : hudHealth - 25;
+          hudVitals();
+        },
+      },
+      {
+        label: 'Buffs',
+        icon: Sparkles,
+        run: () =>
+          hud([
+            { key: 1, id: 'prog_mod', total: 20, leftMs: 20_000 },
+            { key: 2, id: 'heal_ticks', total: 30, leftMs: 8_000 },
+            { key: 3, id: 'pursuit', label: 'S+' },
+          ]),
+      },
     ],
   },
   {

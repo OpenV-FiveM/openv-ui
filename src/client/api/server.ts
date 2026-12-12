@@ -1,6 +1,7 @@
 import { CHARACTER_EVENTS, KERNEL_KEYBINDS, UI_EVENTS, UI_RPCS } from '@openv/contracts';
 import { Keybinds, Rpc } from '@openv/sdk-client';
-import { progress, progressCancel, progressCancelFor } from '../progress/progress.ts';
+import { progress, progressCancel, progressCancelFor, progressModifierClear } from '../progress/progress.ts';
+import { hudLogout } from '../hud/status.ts';
 import { confirm } from '../confirm/confirm.ts';
 import { actionHideAll } from '../hud/hud.ts';
 import { notify, notifyClear, notifyRemove } from '../notify/notify.ts';
@@ -16,6 +17,8 @@ const results = [
   // Logout: back to selection, every view but system ones closes (docs/03 §A.4); a running action cancels.
   Rpc.on(CHARACTER_EVENTS.selecting, () => {
     progressCancelFor(null);
+    progressModifierClear();
+    hudLogout();
     actionHideAll();
     closeForLogout();
   }),

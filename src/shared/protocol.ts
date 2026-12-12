@@ -12,6 +12,7 @@ import type {
   ProgressResult,
 } from '@openv/contracts';
 import type { PromptPart } from '../domain/prompt.ts';
+import type { HudBuffData, HudBuffDefData, HudStatusData, HudVitals } from '../domain/hud.ts';
 
 /**
  * The game client and the page talk over two channels (pattern: Framework-V `fv-ui/src/shared/protocol.ts`):
@@ -68,6 +69,15 @@ export interface UiPushes {
   'characters:reset': Record<string, never>;
   'screen:spawn': { name: string; spawns: { id: string; label: string; minutes: number }[] };
   'ui:reset': Empty;
+  /** The status HUD is on screen (a character in play, not hidden with F11, no pause menu). */
+  'hud:visible': { visible: boolean };
+  'hud:vitals': HudVitals;
+  /** Every status and running buff; `leftMs` counts down from when the page receives it. */
+  'hud:state': {
+    statuses: HudStatusData[];
+    defs: Record<string, HudBuffDefData>;
+    buffs: (Omit<HudBuffData, 'endsAt'> & { leftMs?: number })[];
+  };
 }
 
 /** A character call's result: a character failure or an RPC failure (`timeout`, …) as `reason`. */
