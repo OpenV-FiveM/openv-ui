@@ -387,6 +387,26 @@ const GROUPS: { title: string; actions: Action[] }[] = [
           hudShown = !hudShown;
           hudVitals();
           hud();
+          deliver({
+            type: 'hud:minimap',
+            payload: {
+              radar: true,
+              compass: true,
+              anchor: { leftX: 0.02, rightX: 0.1606, topY: 0.7938, bottomY: 0.97 },
+            },
+          });
+          deliver({
+            type: 'hud:location',
+            payload: {
+              heading: 42,
+              direction: 'NE',
+              street: 'Alta St',
+              cross: 'Vespucci Blvd',
+              area: 'Downtown',
+              time: '21:40',
+            },
+          });
+          deliver({ type: 'hud:waypoint', payload: { offset: 30, miles: '2.0' } });
           deliver({ type: 'hud:visible', payload: { visible: hudShown } });
         },
       },

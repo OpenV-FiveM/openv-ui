@@ -1,89 +1,97 @@
-/* The status HUD (moodboard `hud`): rings beside the game's minimap, bottom left. */
+/* The status HUD: Sandbox's Default layout sizes (its unit is 1rem here), drawn in OpenV's tokens. */
 .ov-hud {
-  position: absolute;
-  left: 18.75rem;
-  bottom: 2.25rem;
   display: flex;
-  align-items: flex-start;
-  gap: var(--ov-space-4);
-  pointer-events: none;
-  transition: opacity var(--ov-slow) var(--ov-ease);
-}
-.ov-hud--hidden {
-  opacity: 0;
-}
-.ov-hud__item {
-  display: flex;
-  flex: none;
-  flex-direction: column;
   align-items: center;
-  gap: var(--ov-space-2);
-  width: 3.5rem;
+  gap: 1.5rem;
+}
+.ov-hud__bars {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 3.375rem;
+}
+.ov-hud__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
   animation: ov-hud-in var(--ov-slow) var(--ov-ease) both;
 }
-.ov-hud__ring {
-  position: relative;
+.ov-hud__bar-icon {
   flex: none;
-  width: 3.5rem;
-  height: 3.5rem;
+  width: 1rem;
+  height: 1rem;
+  color: var(--ov-world-text);
+  opacity: 0.7;
 }
-/* Only the gauge turns, so the arc starts at the top; the icon inside stays upright. */
-.ov-hud__gauge {
-  position: absolute;
-  inset: 0;
+.ov-hud__bar-value {
+  width: 1.5rem;
+  color: currentColor;
+  font-family: var(--ov-font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-shadow: 0 0.0625rem 0.0625rem var(--ov-world-shadow);
+}
+.ov-hud__track {
+  display: grid;
+  gap: 0.25rem;
+  width: 13.25rem;
+  height: 0.5625rem;
+}
+.ov-hud__part {
+  overflow: hidden;
+  border: var(--ov-hairline) solid var(--ov-line);
+  background: var(--ov-surface);
+}
+.ov-hud__fill {
   display: block;
   width: 100%;
   height: 100%;
-  transform: rotate(-90deg);
-  overflow: visible;
+  background: currentColor;
+  transform-origin: left center;
+  transition: transform var(--ov-slow) var(--ov-ease);
 }
-.ov-hud__track,
-.ov-hud__arc {
-  fill: none;
-  stroke-width: 3;
-}
-.ov-hud__track {
-  stroke: var(--ov-surface-3);
-}
-.ov-hud__arc {
-  stroke: currentColor;
-  stroke-linecap: butt;
-  transition: stroke-dashoffset var(--ov-slow) var(--ov-ease);
-}
-.ov-hud__face {
-  position: absolute;
-  inset: 0.4375rem;
+.ov-hud__elements {
   display: flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--ov-surface);
-  color: var(--ov-text);
+  gap: 0.75rem;
+}
+.ov-hud__element {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  animation: ov-hud-in var(--ov-slow) var(--ov-ease) both;
+}
+.ov-hud__upright {
+  display: flex;
+  align-items: flex-end;
+  width: 0.1875rem;
+  height: 1.5rem;
   overflow: hidden;
+  background: var(--ov-surface);
+}
+.ov-hud__upright-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: bottom center;
+  transition: transform var(--ov-slow) var(--ov-ease);
 }
 .ov-hud__icon {
-  display: block;
   flex: none;
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--ov-world-text);
+  filter: drop-shadow(0 0.0625rem 0.0625rem var(--ov-world-shadow));
 }
 .ov-hud__label {
-  font-size: var(--ov-text-md);
+  font-size: 0.875rem;
   line-height: 1;
-  white-space: nowrap;
+  text-shadow: 0 0.0625rem 0.0625rem var(--ov-world-shadow);
 }
-.ov-hud__tag {
-  min-width: 1.75rem;
-  padding: 0 var(--ov-space-1);
-  background: var(--ov-surface);
-  color: var(--ov-text);
-  font-size: var(--ov-text-sm);
-  line-height: 1.25rem;
-  text-align: center;
-  white-space: nowrap;
-}
-.ov-hud__item--blink .ov-hud__face,
-.ov-hud__item--blink .ov-hud__arc {
+.ov-hud__bar--blink .ov-hud__track,
+.ov-hud__bar--blink .ov-hud__bar-icon,
+.ov-hud__element--blink {
   animation: ov-hud-blink 1s steps(2, jump-none) infinite;
 }
 @keyframes ov-hud-blink {
@@ -98,8 +106,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ov-hud__item--blink .ov-hud__face,
-  .ov-hud__item--blink .ov-hud__arc {
+  .ov-hud__bar--blink .ov-hud__track,
+  .ov-hud__bar--blink .ov-hud__bar-icon,
+  .ov-hud__element--blink {
     animation: none;
   }
 }

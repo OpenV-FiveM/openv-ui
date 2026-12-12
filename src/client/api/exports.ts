@@ -33,6 +33,7 @@ import {
   hudStatusSet,
   hudStatusValue,
 } from '../hud/status.ts';
+import { locationResend } from '../hud/location.ts';
 import { input } from '../input/input.ts';
 import { listMenu } from '../list/list.ts';
 import { menuClose, menuIsOpen, menuRemove, menuShow, menuUpdate } from '../menu/menu.ts';
@@ -75,6 +76,7 @@ export function reset(): void {
   notifyClear();
   push('ui:reset', {});
   hudResend();
+  locationResend();
 }
 
 const api: WithResource<UiClientExports> = {

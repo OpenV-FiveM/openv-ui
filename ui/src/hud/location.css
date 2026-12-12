@@ -1,0 +1,111 @@
+/* The HUD dock (bottom left) and the compass tape (top centre), from the moodboard `hud`. */
+.ov-dock {
+  position: absolute;
+  left: 2.5rem;
+  bottom: 2.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  pointer-events: none;
+  transition:
+    left var(--ov-slow) var(--ov-ease),
+    opacity var(--ov-slow) var(--ov-ease);
+}
+.ov-dock--hidden {
+  opacity: 0;
+}
+
+.ov-location {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 13rem;
+  max-width: 24rem;
+  padding: 0.3125rem 0.5rem;
+  background: var(--ov-surface);
+}
+.ov-location__main {
+  min-width: 0;
+}
+.ov-location__street {
+  overflow: hidden;
+  color: var(--ov-text);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ov-location__sub {
+  margin-top: 0.125rem;
+  color: var(--ov-text-muted);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+.ov-location__side {
+  display: flex;
+  flex: none;
+  gap: var(--ov-space-1);
+}
+.ov-location__chip {
+  padding: 0 0.375rem;
+  background: var(--ov-surface-3);
+  color: var(--ov-text);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+.ov-location__chip--way {
+  background: var(--ov-accent);
+  color: var(--ov-accent-text);
+}
+
+.ov-compass {
+  position: absolute;
+  top: 1.25rem;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ov-space-1);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: ov-hud-in var(--ov-slow) var(--ov-ease) both;
+}
+.ov-compass__tape {
+  position: relative;
+  width: 22rem;
+  height: 1.625rem;
+  overflow: hidden;
+  background: var(--ov-surface);
+}
+.ov-compass__label,
+.ov-compass__tick {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.ov-compass__label {
+  color: var(--ov-text);
+  font-size: 0.8125rem;
+}
+.ov-compass__tick {
+  width: var(--ov-hairline);
+  height: 0.5rem;
+  background: var(--ov-line-strong);
+}
+.ov-compass__way {
+  position: absolute;
+  bottom: 0;
+  width: 0.75rem;
+  height: 0.1875rem;
+  background: var(--ov-accent);
+  transform: translateX(-50%);
+  transition: left var(--ov-fast) linear;
+}
+.ov-compass__bearing {
+  padding: 0 0.375rem;
+  background: var(--ov-inverse);
+  color: var(--ov-inverse-text);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+}

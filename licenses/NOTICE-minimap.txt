@@ -1,0 +1,9 @@
+Streamed minimap files in stream/
+
+The files in openv-ui's stream/ folder (minimap_*.ytd, minimap_*.ydd, minimap_sea_*.ytd, minimap_lod_128.ytd,
+minimap.gfx, minimap_main_map.gfx and int3232302352.gfx) were brought over from sandbox-hud/stream, as published at
+github.com/AutLaaw/sandbox-fivem, at the owner's request on 2026-12-12.
+
+They are NOT covered by OpenV's MIT licence. Their author and licence are unknown, and the map tiles and
+scaleforms appear to be edited versions of Rockstar Games' own files. If you are the rights holder and want them
+removed, open an issue on the openv-ui repository.

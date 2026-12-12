@@ -17,21 +17,24 @@ const EMPTY: State = { statuses: [], defs: {}, buffs: [] };
 const TOKENS: Record<string, string> = {
   accent: 'var(--ov-accent)',
   danger: 'var(--ov-danger)',
-  text: 'var(--ov-text)',
+  text: 'var(--ov-info)',
 };
-const RADIUS = 18;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+/** Sandbox: armour in five parts, health in one. */
+const PARTS: Record<string, number> = { 'vital:armour': 5, 'vital:health': 1 };
 
-/** Sandbox's status HUD in OpenV's look (moodboard `hud`): a ring per value beside the minimap, its number below. */
+const colourOf = (element: HudElement): string => TOKENS[element.color] ?? element.color;
+
+/**
+ * Sandbox's Default status layout in OpenV's look: armour and health bars with their numbers, then a row of statuses
+ * and buffs, each an icon beside a thin upright bar.
+ */
 export function Status() {
-  const [visible, setVisible] = useState(false);
   const [vitals, setVitals] = useState<HudVitals | null>(null);
   const [state, setState] = useState<State>(EMPTY);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     const offs = [
-      onPush('hud:visible', (push) => setVisible(push.visible)),
       onPush('hud:vitals', setVitals),
       onPush('hud:state', ({ statuses, defs, buffs }) => {
         const at = Date.now();
@@ -44,10 +47,7 @@ export function Status() {
           ),
         });
       }),
-      onPush('ui:reset', () => {
-        setVisible(false);
-        setState(EMPTY);
-      }),
+      onPush('ui:reset', () => setState(EMPTY)),
     ];
     return () => {
       for (const off of offs) off();
@@ -62,54 +62,77 @@ export function Status() {
   }, [counting]);
 
   const dead = vitals?.dead ?? false;
+  const bars = useMemo(() => (vitals ? vitalElements(vitals).reverse() : []), [vitals]);
   const elements = useMemo(
-    () => [
-      ...(vitals ? vitalElements(vitals) : []),
-      ...statusElements(state.statuses, dead),
-      ...buffElements(state.buffs, state.defs, dead, now),
-    ],
-    [vitals, state, dead, now],
+    () => [...statusElements(state.statuses, dead), ...buffElements(state.buffs, state.defs, dead, now)],
+    [state, dead, now],
   );
 
   return (
-    <div className={`ov-hud ${visible ? '' : 'ov-hud--hidden'}`} aria-hidden={!visible}>
-      {elements.map((element) => (
-        <Ring key={element.key} element={element} />
-      ))}
+    <div className="ov-hud">
+      <div className="ov-hud__bars">
+        {bars.map((bar) => (
+          <Bar key={bar.key} element={bar} />
+        ))}
+      </div>
+      {elements.length > 0 && (
+        <div className="ov-hud__elements">
+          {elements.map((element) => (
+            <Element key={element.key} element={element} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
-function Ring({ element }: { element: HudElement }) {
+function Bar({ element }: { element: HudElement }) {
   const Icon = HUD_ICON[element.icon];
-  const colour = TOKENS[element.color] ?? element.color;
+  const parts = PARTS[element.key] ?? 1;
   return (
-    <div className={`ov-hud__item ${element.blink ? 'ov-hud__item--blink' : ''}`} style={{ color: colour }}>
-      <div className="ov-hud__ring">
-        <svg className="ov-hud__gauge" viewBox="0 0 40 40" aria-hidden>
-          <circle className="ov-hud__track" cx="20" cy="20" r={RADIUS} />
-          {element.fill !== null && (
-            <circle
-              className="ov-hud__arc"
-              cx="20"
-              cy="20"
-              r={RADIUS}
-              strokeDasharray={CIRCUMFERENCE}
-              strokeDashoffset={CIRCUMFERENCE * (1 - element.fill)}
+    <div
+      className={`ov-hud__bar ${element.blink ? 'ov-hud__bar--blink' : ''}`}
+      style={{ color: colourOf(element) }}
+    >
+      <Icon className="ov-hud__bar-icon" strokeWidth={2.25} />
+      <span className="ov-hud__bar-value">{element.text}</span>
+      <div className="ov-hud__track" style={{ gridTemplateColumns: `repeat(${parts}, 1fr)` }}>
+        {Array.from({ length: parts }, (_, i) => (
+          <span key={i} className="ov-hud__part">
+            <span
+              className="ov-hud__fill"
+              style={{
+                transform: `scaleX(${Math.min(1, Math.max(0, ((element.fill ?? 0) - i / parts) * parts))})`,
+              }}
             />
-          )}
-        </svg>
-        <span className="ov-hud__face">
-          {element.label ? (
-            <span className="ov-hud__label ov-display" style={{ color: colour }}>
-              {element.label}
-            </span>
-          ) : (
-            <Icon className="ov-hud__icon" strokeWidth={2} />
-          )}
-        </span>
+          </span>
+        ))}
       </div>
-      {element.text !== null && <span className="ov-hud__tag ov-display">{element.text}</span>}
+    </div>
+  );
+}
+
+function Element({ element }: { element: HudElement }) {
+  const Icon = HUD_ICON[element.icon];
+  const colour = colourOf(element);
+  const buff = element.key.startsWith('buff:');
+  return (
+    <div className={`ov-hud__element ${element.blink ? 'ov-hud__element--blink' : ''}`}>
+      {element.fill !== null && (
+        <span className="ov-hud__upright">
+          <span
+            className="ov-hud__upright-fill"
+            style={{ background: colour, transform: `scaleY(${element.fill})` }}
+          />
+        </span>
+      )}
+      {element.label ? (
+        <span className="ov-hud__label ov-display" style={{ color: colour }}>
+          {element.label}
+        </span>
+      ) : (
+        <Icon className="ov-hud__icon" strokeWidth={2} style={buff ? { color: colour } : undefined} />
+      )}
     </div>
   );
 }

@@ -13,6 +13,7 @@ import type {
 } from '@openv/contracts';
 import type { PromptPart } from '../domain/prompt.ts';
 import type { HudBuffData, HudBuffDefData, HudStatusData, HudVitals } from '../domain/hud.ts';
+import type { MinimapAnchor } from '../domain/minimap.ts';
 
 /**
  * The game client and the page talk over two channels (pattern: Framework-V `fv-ui/src/shared/protocol.ts`):
@@ -78,6 +79,19 @@ export interface UiPushes {
     defs: Record<string, HudBuffDefData>;
     buffs: (Omit<HudBuffData, 'endsAt'> & { leftMs?: number })[];
   };
+  /** The radar shows (the dock moves right of it); the compass tape shows (in a vehicle). */
+  'hud:minimap': { radar: boolean; compass: boolean; anchor: MinimapAnchor };
+  /** Heading in degrees clockwise from north, its point, streets, the zone's name and the game clock. */
+  'hud:location': {
+    heading: number;
+    direction: string;
+    street: string;
+    cross: string;
+    area: string;
+    time: string;
+  };
+  /** Degrees right of straight ahead and miles to the waypoint, or null without one. */
+  'hud:waypoint': { offset: number; miles: string } | null;
 }
 
 /** A character call's result: a character failure or an RPC failure (`timeout`, …) as `reason`. */
