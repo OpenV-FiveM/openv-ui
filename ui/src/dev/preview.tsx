@@ -207,6 +207,7 @@ setMock((name, payload) => {
   }
   if (name === 'characters:list') return { ok: true, value: { characters: mockCharacters, max: 3 } };
   if (name === 'characters:select') return { ok: true, value: MOCK_SPAWNS };
+  if (name === 'characters:deselect' || name === 'characters:focus') return { ok: true, value: null };
   if (name === 'characters:create') {
     const c = payload as { firstName: string; lastName: string; dob: string; gender: 'male' | 'female' };
     const created = {

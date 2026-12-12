@@ -1,5 +1,14 @@
 import { UI_CLIENT_EXPORTS, type UiClientExports } from '@openv/contracts';
 import { InstanceTracker } from '@openv/shared';
+import {
+  screenButton,
+  screenClose,
+  screenOpen,
+  screenPointer,
+  screenReleaseFor,
+  screenScroll,
+  selectIntro,
+} from '../characters/screen.ts';
 import { confirm } from '../confirm/confirm.ts';
 import {
   actionHide,
@@ -39,11 +48,13 @@ function release(resource: string): void {
   closeOpenedBy(resource);
   progressCancelFor(resource);
   hudReleaseFor(resource);
+  screenReleaseFor(resource);
 }
 
 export function reset(): void {
   progressCancelFor(null);
   hudReleaseFor(null);
+  screenReleaseFor(null);
   closeAll();
   notifyClear();
   push('ui:reset', {});
@@ -76,6 +87,12 @@ const api: WithResource<UiClientExports> = {
   progressFinish: () => progressFinish(),
   progressCurrent: () => progressCurrent(),
   reset: () => reset(),
+  selectIntro: (resource, active, onSkip) => selectIntro(Boolean(active), onSkip, resource),
+  screenOpen: (resource, options) => screenOpen(options, resource),
+  screenPointer: (_resource, x, y) => screenPointer(x, y),
+  screenButton: (_resource, down) => screenButton(Boolean(down)),
+  screenScroll: (_resource, delta) => screenScroll(delta),
+  screenClose: () => screenClose(),
   viewOpen: (resource, viewId, props, onRequest, onClose) =>
     viewOpen(resource, viewId, props, onRequest, onClose),
   viewPush: (resource, key, type, payload) => viewPush(resource, key, type, payload),

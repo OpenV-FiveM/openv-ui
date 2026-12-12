@@ -1,0 +1,115 @@
+/* The bus stop poster: a portrait page seen from a few metres away, so everything is large. */
+.ov-stop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ov-space-5);
+  padding: 3.5rem 3rem 3rem;
+  background: var(--ov-scene);
+  color: var(--ov-text);
+  font-family: var(--ov-font-body);
+  border-top: 0.75rem solid var(--ov-accent);
+}
+.ov-stop__brand {
+  color: var(--ov-accent);
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+}
+.ov-stop__title {
+  margin-top: var(--ov-space-2);
+  font-size: 5.5rem;
+  line-height: 0.9;
+}
+.ov-stop__who {
+  margin-top: var(--ov-space-4);
+  color: var(--ov-text-muted);
+  font-size: 1.75rem;
+}
+.ov-stop__columns {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--ov-space-5) var(--ov-space-3);
+  border-bottom: var(--ov-hairline) solid var(--ov-line-strong);
+  color: var(--ov-text-faint);
+  font-size: 1.75rem;
+}
+.ov-stop__list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ov-space-3);
+  overflow-y: auto;
+}
+.ov-stop__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ov-space-4);
+  padding: var(--ov-space-5);
+  background: var(--ov-card);
+  border: var(--ov-hairline) solid var(--ov-line);
+  color: var(--ov-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--ov-fast) var(--ov-ease),
+    color var(--ov-fast) var(--ov-ease);
+}
+.ov-stop__row:hover:not(:disabled) {
+  background: var(--ov-inverse);
+  color: var(--ov-inverse-text);
+}
+.ov-stop__row:hover:not(:disabled) .ov-stop__time {
+  color: var(--ov-inverse-muted);
+}
+.ov-stop__row:disabled {
+  opacity: 0.6;
+}
+.ov-stop__label {
+  font-size: 3rem;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.ov-stop__time {
+  flex-shrink: 0;
+  color: var(--ov-accent);
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+.ov-stop__note,
+.ov-stop__error {
+  padding: var(--ov-space-5);
+  color: var(--ov-text-muted);
+  font-size: 1.75rem;
+}
+.ov-stop__error {
+  background: var(--ov-danger-surface);
+  border: var(--ov-hairline) solid var(--ov-danger-line);
+  color: var(--ov-danger);
+}
+.ov-stop__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ov-stop__back {
+  display: flex;
+  align-items: center;
+  gap: var(--ov-space-3);
+  padding: var(--ov-space-4) var(--ov-space-5);
+  background: transparent;
+  border: var(--ov-hairline) solid var(--ov-line-strong);
+  color: var(--ov-text);
+  font: inherit;
+  font-size: 2rem;
+  cursor: pointer;
+}
+.ov-stop__back:hover:not(:disabled) {
+  background: var(--ov-hover);
+}
+.ov-stop__hint {
+  color: var(--ov-text-faint);
+  font-size: 1.5rem;
+}

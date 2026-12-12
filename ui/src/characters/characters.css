@@ -3,9 +3,12 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--ov-space-6);
+  gap: var(--ov-space-5);
   padding: 4.5rem 5rem 3.5rem;
-  background: var(--ov-scene);
+  /* The select scene shows through; the top and bottom are shaded so text stays readable. */
+  background:
+    linear-gradient(to bottom, rgb(8 9 11 / 0.7) 0%, transparent 28%),
+    linear-gradient(to top, rgb(8 9 11 / 0.85) 0%, rgb(8 9 11 / 0.55) 30%, transparent 55%);
   animation: ov-fade-in var(--ov-slow) var(--ov-ease) both;
 }
 .ov-chars__title {
@@ -16,15 +19,16 @@
   color: var(--ov-text-muted);
   font-size: var(--ov-text-md);
 }
-.ov-chars__body {
+.ov-chars__row {
   display: flex;
-  gap: var(--ov-space-6);
+  gap: var(--ov-space-5);
   align-items: stretch;
+  margin-top: auto;
 }
 .ov-chars__cards {
   display: flex;
   flex: 1;
-  gap: var(--ov-space-5);
+  gap: var(--ov-space-4);
 }
 .ov-card {
   position: relative;
@@ -32,9 +36,9 @@
   flex: 1;
   flex-direction: column;
   justify-content: flex-end;
-  max-width: 26rem;
-  height: 32.5rem;
-  padding: var(--ov-space-5) var(--ov-space-5) var(--ov-space-5);
+  max-width: 24rem;
+  min-height: 13rem;
+  padding: var(--ov-space-5);
   background: var(--ov-card);
   border: var(--ov-hairline) solid var(--ov-line);
   color: var(--ov-text);
@@ -58,20 +62,13 @@
   color: var(--ov-inverse-text);
   font-size: var(--ov-text-md);
 }
-.ov-card__silhouette {
-  position: absolute;
-  top: 4.5rem;
-  left: 50%;
-  color: var(--ov-scene-mark);
-  transform: translateX(-50%);
-}
 .ov-card__state {
   color: var(--ov-text-muted);
   font-size: var(--ov-text-md);
 }
 .ov-card__name {
-  margin: var(--ov-space-1) 0 var(--ov-space-3);
-  font-size: 3.25rem;
+  margin: var(--ov-space-1) 0 var(--ov-space-2);
+  font-size: 2.5rem;
   line-height: 0.95;
   overflow-wrap: anywhere;
 }
@@ -86,23 +83,47 @@
 .ov-card--new {
   align-items: center;
   justify-content: center;
-  gap: var(--ov-space-3);
+  gap: var(--ov-space-2);
   border-style: dashed;
   text-align: center;
 }
 .ov-card--new .ov-card__name {
   margin: 0;
-  font-size: 2.25rem;
+  font-size: 2rem;
 }
 .ov-card--new:disabled {
   cursor: default;
   opacity: 0.5;
+}
+.ov-chars__actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--ov-space-2);
+  width: 22rem;
+}
+.ov-chars__create {
+  padding: var(--ov-space-5);
+  width: fit-content;
+  background: var(--ov-panel);
+  border: var(--ov-hairline) solid var(--ov-line);
+}
+.ov-chars--spawn {
+  background:
+    linear-gradient(to bottom, rgb(8 9 11 / 0.7) 0%, transparent 28%),
+    linear-gradient(to left, rgb(8 9 11 / 0.75) 0%, transparent 45%);
+}
+.ov-chars--spawn .ov-chars__side {
+  align-self: flex-end;
+  margin-top: auto;
+  margin-bottom: auto;
 }
 .ov-chars__side {
   display: flex;
   flex-direction: column;
   gap: var(--ov-space-2);
   width: 25rem;
+  max-height: 60vh;
   padding: var(--ov-space-5);
   background: var(--ov-panel);
   border: var(--ov-hairline) solid var(--ov-line);
@@ -138,7 +159,6 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  margin-top: auto;
 }
 .ov-afk {
   display: flex;
@@ -177,5 +197,25 @@
 @keyframes ov-fade-in {
   from {
     opacity: 0;
+  }
+}
+.ov-chars__create + .ov-chars__footer {
+  margin-top: auto;
+}
+.ov-chars--intro {
+  justify-content: flex-end;
+  background: linear-gradient(to top, rgb(8 9 11 / 0.7) 0%, transparent 35%);
+}
+.ov-chars__continue {
+  align-self: center;
+  font-size: 2.5rem;
+  animation: ov-chars-pulse 2.4s var(--ov-ease) infinite;
+}
+.ov-chars--spawn .ov-chars__footer {
+  margin-top: auto;
+}
+@keyframes ov-chars-pulse {
+  50% {
+    opacity: 0.45;
   }
 }

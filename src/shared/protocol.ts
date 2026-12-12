@@ -63,6 +63,10 @@ export interface UiPushes {
   'menu:remove': { key: number; menu: string; item: string };
   /** Seconds until the AFK kick on character selection. */
   'characters:afk': { seconds: number };
+  'characters:intro': { active: boolean };
+  'characters:screen': { open: boolean };
+  'characters:reset': Record<string, never>;
+  'screen:spawn': { name: string; spawns: { id: string; label: string; minutes: number }[] };
   'ui:reset': Empty;
 }
 
@@ -89,6 +93,10 @@ export interface UiRequests {
   'characters:delete': { input: { id: number }; output: Outcome<null> };
   'characters:select': { input: { id: number }; output: Outcome<SpawnPoint[]> };
   'characters:spawn': { input: { spawnPointId: string }; output: Outcome<null> };
+  'characters:deselect': { input: Empty; output: Outcome<null> };
+  'characters:focus': { input: { id: number | null }; output: Outcome<null> };
+  'characters:skipIntro': { input: Empty; output: Outcome<null> };
+  'screen:ready': { input: Empty; output: Outcome<null> };
   /** A module view asks its opening resource (answered by its `onRequest`). */
   'view:request': { input: { key: number; name: string; payload: unknown }; output: unknown };
   /** The view closed without an answer (a Cancel button). */

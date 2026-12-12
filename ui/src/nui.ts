@@ -12,8 +12,13 @@ declare global {
   }
 }
 
-/** Inside the game the page has GetParentResourceName; in the dev preview it doesn't. */
-export const inGame = typeof window.GetParentResourceName === 'function';
+/** `#screen=spawn`: this page is drawn onto a world object (a DUI), not the full-screen page. */
+export const screenPage = /screen=spawn\b/.test(window.location.hash) ? 'spawn' : null;
+
+/** Inside the game the page has GetParentResourceName (a world screen is loaded from nui://); the dev preview has neither. */
+export const inGame =
+  typeof window.GetParentResourceName === 'function' || window.location.protocol === 'nui:';
+const resourceName = (): string => window.GetParentResourceName?.() ?? 'openv-ui';
 
 type Listener = (message: UiPushMessage) => void;
 const listeners = new Set<Listener>();
@@ -47,7 +52,7 @@ export async function request<K extends UiRequestName>(
 ): Promise<UiRequests[K]['output'] | null> {
   if (!inGame) return (mock?.(name, payload) ?? null) as UiRequests[K]['output'] | null;
   try {
-    const response = await fetch(`https://${window.GetParentResourceName!()}/request`, {
+    const response = await fetch(`https://${resourceName()}/request`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json; charset=UTF-8' },
       body: JSON.stringify({ name, payload }),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clock, composeDob, failureMessage, formatDob, lastPlayed } from './characters.ts';
+import { clock, composeDob, failureMessage, formatDob, lastPlayed, travelMinutes } from './characters.ts';
 
 describe('character screen helpers', () => {
   it('formats and composes dates of birth', () => {
@@ -25,5 +25,14 @@ describe('character screen helpers', () => {
     expect(clock(-3)).toBe('0:00');
     expect(failureMessage('limit_reached')).toBe('You have no free character slots');
     expect(failureMessage('weird')).toBe('Something went wrong (weird)');
+  });
+});
+
+describe('travel times', () => {
+  it('rounds up to whole minutes, at least one', () => {
+    const o = { x: 0, y: 0, z: 0 };
+    expect(travelMinutes(o, o, 16.67)).toBe(1);
+    expect(travelMinutes(o, { x: 1100, y: 0, z: 0 }, 16.67)).toBe(2);
+    expect(travelMinutes(o, { x: 3000, y: 4000, z: 0 }, 16.67)).toBe(5);
   });
 });

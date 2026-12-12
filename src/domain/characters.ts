@@ -51,3 +51,13 @@ const MESSAGES: Record<string, string> = {
 /** What a failure reason means to the player. */
 export const failureMessage = (reason: string): string =>
   MESSAGES[reason] ?? `Something went wrong (${reason})`;
+
+/** Sandbox's bus stop: whole minutes to get from `from` to a spawn point at `speed` metres per second (at least 1). */
+export function travelMinutes(
+  from: { x: number; y: number; z: number },
+  to: { x: number; y: number; z: number },
+  speed: number,
+): number {
+  const metres = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
+  return Math.max(1, Math.ceil(metres / Math.max(speed, 0.1) / 60));
+}
